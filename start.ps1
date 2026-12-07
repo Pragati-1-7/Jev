@@ -8,13 +8,12 @@ Set-Location $PSScriptRoot
 function Step($msg) { Write-Host "`n==> $msg" -ForegroundColor Green }
 
 if (-not (Get-Command uv -ErrorAction SilentlyContinue)) { throw 'uv is not installed: https://docs.astral.sh/uv/' }
-if (-not (Get-Command npm -ErrorAction SilentlyContinue)) { throw 'Node.js/npm is not installed: https://nodejs.org' }
-
 Step 'Python dependencies (uv sync)'
 uv sync --extra dev
 if ($LASTEXITCODE -ne 0) { throw 'uv sync failed' }
 
 if (-not (Test-Path 'web\dist\index.html')) {
+    if (-not (Get-Command npm -ErrorAction SilentlyContinue)) { throw 'Dashboard not built and Node.js/npm is not installed: https://nodejs.org' }
     Step 'Building the dashboard (first run only)'
     Push-Location web
     npm install

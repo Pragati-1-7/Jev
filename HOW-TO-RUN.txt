@@ -1,0 +1,27 @@
+JEV Lab - how to run (Windows)
+==============================
+
+1. Install uv (one time). Open PowerShell and run:
+     powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+   Then close and reopen PowerShell.
+
+2. Unzip this folder, open PowerShell inside it, and run:
+     powershell -ExecutionPolicy Bypass -File .\start.ps1
+
+   The first run downloads Python and the libraries (a few minutes, ~1 GB).
+   The dashboard then opens at http://localhost:8000
+
+   Node.js is NOT needed: the dashboard is already built.
+   Results and the trained model are included, so nothing has to be re-run.
+
+Optional
+--------
+- Re-run the whole experiment (~3-5 min):   .\start.ps1 -Rerun
+- Live Race with a real LLM and the Decision Lab need Ollama:
+     install from https://ollama.com, then:  ollama pull llama3.2:3b
+- Stop the server: Ctrl+C in the PowerShell window.
+
+Troubleshooting
+---------------
+- "uv is not installed": redo step 1 and reopen PowerShell.
+- Port 8000 busy:  .\start.ps1 -Port 8010   then open http://localhost:8010
