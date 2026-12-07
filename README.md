@@ -1,169 +1,146 @@
-# Jev Decision Assistant
+# JEV Lab: calibrated control for adaptive reasoning
 
-An open-source, local-first decision assistant. Ask a "should I choose A or B?" question and get a probability for each option from an open-source Jev model, followed by a recommendation grounded in those numbers.
+> **Stop paying an LLM to decide what to do next.**
+> Adaptive chain-of-thought agents ask a frontier LLM, at *every* step, whether to retrieve, calculate,
+> branch or stop. **JEV** is a 320-tree calibrated classifier that makes that call in **0.6 ms**, explains
+> every decision with exact Shapley values, and hands control back to the LLM only when it is unsure.
 
-It replaces the paid TypeSafe AI Jev API. With `ollama/qwen3:8b` used for both Jev and the answer LLM, **no API key is required**. Gemini is optional (`GEMINI_API_KEY`).
+| | LLM Self-Gate | **JEV-Gate** | Change |
+|---|---:|---:|---:|
+| Cost per query | $0.0120 | **$0.0026** | **−79%** |
+| End-to-end latency | 12.72 s | **5.38 s** | **−58%** |
+| Answer quality (0–1) | 0.815 | **0.921** | **+13%** |
+| Evidence recall | 0.911 | **0.972** | +7% |
+| Wasted operations / query | 1.99 | **0.12** | **−94%** |
+| LLM calls spent on control | 7.25 | **0** | −100% |
 
----
-
-## What it does
-
-You ask a decision question:
-
-> I'm a CS student who loves math. Should I choose data science or product management?
-
-1. **Router** - a zero-token heuristic (regex, no LLM call) decides whether the question is a choice among 2-8 options, and extracts the options. Earlier sentences become the context.
-2. **Jev** - the open-source Jev (Qwen3, Apache-2.0, run locally via Ollama) scores each option. It reads next-token logprobs over option letters and averages them across option-order permutations, which reduces position bias. The result is a probability per option.
-3. **LLM** - writes a short recommendation grounded in those probabilities (it is instructed not to invent different numbers).
-4. **Non-decision questions** skip Jev and go straight to the LLM.
-
-```
-                      decision?
- question --> router ----yes----> Jev (probabilities) --> LLM --> grounded answer
-                 |                  Qwen3 via Ollama
-                 +-----no---------------------------------> LLM --> plain answer
-```
-
-If Ollama is not running, a clear error is raised. There is no silent fallback.
+<sub>480 episodes per condition (160 held-out tasks × 3 seeds) on companies never seen in training.
+All six pre-registered hypotheses are supported (paired Wilcoxon, p < 1e-4, 4,000-sample bootstrap CIs).
+Decision ECE = 0.032. Reproduce with one command, below.</sub>
 
 ---
 
-## Setup
-
-Prerequisites: Python >= 3.11, [uv](https://docs.astral.sh/uv/), and [Ollama](https://ollama.com) >= 0.12.11 (needed for logprobs).
-
-```powershell
-winget install Ollama.Ollama
-ollama pull qwen3:8b
-uv sync --extra dev
-```
-
-Then use either interface:
-
-```powershell
-# Streamlit app: open the tab "Ask (Jev Decision)"
-uv run streamlit run app.py
-
-# CLI
-uv run python scripts/ask.py "I'm a CS student who loves math. Should I choose data science or product management?"
-```
-
-The CLI takes `--llm` to pick the answer model (default `ollama/qwen3:8b`). The app offers `ollama/qwen3:8b` and `gemini-flash-lite-latest`; Gemini needs `GEMINI_API_KEY` (copy `.env.example` to `.env`).
-
-### Configuration
-
-Settings live in the `decision:` block of [`configs/base.yaml`](configs/base.yaml):
-
-| Key | Default | Meaning |
-|---|---|---|
-| `jev_model` | `qwen3:8b` | Ollama model used as Jev |
-| `ollama_host` | `http://localhost:11434` | Where Ollama is served |
-| `n_permutations` | `3` | Option orderings averaged to cancel position bias |
-| `use_llm_router` | `false` | Enable the token-costing LLM fallback router (the heuristic router is free) |
-
-### Example output
-
-Illustrative only. Your numbers will differ by model and run.
+## The idea in one picture
 
 ```
-JEV DECISION (model=qwen3:8b, 3 samples)
-- data science: 58.0%
-- product management: 42.0%
-Top: data science (confidence 0.58)
-
-Data science looks like the better fit (58% vs 42%). Your love of math maps
-directly onto modeling and statistics, and CS skills give you a head start on
-the engineering side. The gap is modest, so if you care more about shaping
-what gets built than how it is analysed, product management could tip it.
+                 ┌────────────────────────── loop ──────────────────────────┐
+question ──► State extractor ──► JEV gate ──► RETRIEVE / COMPUTE / BRANCH ──┘
+            (15 structured       (XGBoost,        (tools)
+             features, no         calibrated,
+             raw CoT)             0.6 ms)  ──── confidence < τ ? ──► LLM gate (escalation)
+                                     │
+                                     └── STOP ──► Synthesizer ──► grounded answer
 ```
 
-If the top confidence is below 0.55, the LLM is told to say the call is close and name what would tip it.
+The experiment is a controlled comparison. All conditions share **the same loop, tools, environment and
+synthesizer**. The gate is the only variable.
 
-### Limitations
-
-The probabilities are LLM next-token logprobs, normalised over the options. Treat them as a rough prior, not a calibrated forecast. Option extraction is heuristic, so unusual phrasings may not be detected as decisions.
-
----
-
-## Research background
-
-This repository also contains the research system the decision layer grew out of: JEV-gated Adaptive Chain-of-Thought for equity research. It tests whether a compact, calibrated classifier (JEV) can safely replace LLM self-gating, cutting cost and latency without hurting evidence grounding or answer quality.
-
-Docs: [Introduction](docs/INTRO.md) · [Testing Guide](docs/TESTING-GUIDE.md) · [Technical Write-up](docs/PROJECT-OVERVIEW.md)
-
-### Hypotheses
-
-| # | Hypothesis |
+| Condition | Who decides the next step |
 |---|---|
-| H1 | JEV uses fewer unnecessary operations than LLM self-gating |
-| H2 | JEV lowers end-to-end latency (including JEV overhead) |
-| H3 | JEV lowers cost per completed query |
-| H4 | Grounding quality doesn't materially degrade |
-| H5 | Answer quality stays comparable |
-| H6 | JEV's confidence is calibrated |
+| **A** Vanilla RAG | Nobody: one retrieval, then answer |
+| **B** LLM Self-Gate | The LLM, one priced call per decision |
+| **C** JEV-Gate | JEV alone |
+| **C+** JEV + Escalation | JEV, with calls below τ = 0.8 handed to the LLM |
+| **★** Oracle | Perfect information: the upper bound and the labeller |
 
-### Conditions
+## What's novel here
 
-- `vanilla` - plain LLM baseline (Condition A)
-- `selfgate` - the LLM decides its own next action (Condition B)
-- `jevgate` - the JEV classifier gates the actions (Condition C)
+1. **Hindsight relabeling + DAgger.** The original design trained JEV to *imitate* the LLM, which caps it at
+   the LLM's own waste. JEV v2 labels every visited state with the action that turned out to be optimal, then
+   runs DAgger rounds on its own rollouts. Ablation: oracle agreement goes from 79% (imitation) to 93%, and wasted ops per
+   query drop from 0.95 to 0.12.
+2. **Calibration you can trust, chosen honestly.** Temperature scaling vs isotonic regression is chosen by
+   out-of-fold NLL on a held-out *calibration* split (isotonic overfits and loses). The test set is never consulted.
+3. **Glass-box control.** Exact TreeSHAP attributions for every decision, a live What-If playground, and
+   learned policy maps.
+4. **Confidence-aware cascade.** A τ-sweep traces the full cost–quality frontier. The finding: a JEV trained on
+   hindsight is a *better* judge than the LLM it would defer to, so escalation mostly buys auditability, not quality.
+5. **Real-LLM mode.** The Live Race can swap the simulated gate for a real local model via Ollama. With a
+   fair prompt, `llama3.2:3b` makes a degenerate controller (it stops with no evidence or loops on one tool),
+   while JEV answers the same question in 7 s.
 
-The primary comparison is B vs C: same LLM, same retrieval, same tools, same synthesis. The gate is the only variable. Set the condition and other fields (`llm`, `prompt_version`, `random_seed`, `max_steps`, ...) in `configs/base.yaml`.
+## The dashboard
 
-### Running the experiments
+`uv run jev-lab` serves a React dashboard on http://localhost:8000:
 
-The experiment pipeline uses Gemini and needs `GEMINI_API_KEY` in `.env`. Each stage is runnable as `python -m jev_cot.<module>`:
+| Page | What it shows |
+|---|---|
+| **Overview** | Headline metrics, hypothesis scoreboard, animated architecture, projection to 1M queries/day |
+| **Live Race** | Self-gate vs JEV on the same question in real time, with step timelines, cost odometers, and a click-to-explain inspector (probabilities + TreeSHAP + raw state) |
+| **Results** | Five conditions with 95% CIs, latency/cost distributions, action mix, breakdown by question type, full statistics table |
+| **Escalation Frontier** | Interactive τ slider on the cost–quality frontier, with threshold selection on the calibration split |
+| **Calibration** | Reliability diagram (raw vs calibrated), confidence histogram, confusion matrix, per-action P/R/F1 |
+| **Explainability** | What-If playground (drag features, the real model re-decides with SHAP), global importance, learned policy maps |
+| **Ablations** | Imitation vs hindsight vs DAgger, model size S/M/L, feature-group ablation, learning curve, cross-sector transfer |
+| **Decision Lab** | The earlier logprob-based decision assistant, running on a local Ollama model |
+| **Methodology** | Benchmark composition, cost model, pipeline timings, limitations, one-click re-run with live logs |
 
-```powershell
-uv run python -m jev_cot.experiments.run_vanilla
-uv run python -m jev_cot.experiments.run_selfgate
-uv run python -m jev_cot.experiments.collect_trajectories
-uv run python -m jev_cot.models.jev.labeling.rules
-uv run python -m jev_cot.models.jev.train
-uv run python -m jev_cot.models.jev.calibrate
-uv run python -m jev_cot.experiments.run_jevgate
-uv run python -m jev_cot.experiments.run_matrix
-uv run python -m jev_cot.analysis.generate_report
-```
+## Quick start
 
-### Repository structure
-
-All real code lives under `src/jev_cot/`; the top-level `retrieval/`, `models/`, `controller/`, `evaluation/`, `experiments/` folders are unused scaffold leftovers.
-
-```
-jev-cot/
-├── app.py                ← Streamlit frontend (Ask tab + research tabs)
-├── scripts/ask.py        ← Decision CLI
-├── docs/                 ← Intro, testing guide, technical write-up
-├── src/jev_cot/
-│   ├── config.py         ← Typed config loader (start here)
-│   ├── decision/         ← Router, local Jev (Ollama), grounded-answer pipeline
-│   ├── retrieval/        ← Retrieval interface + FAISS backend
-│   ├── models/           ← jev/ (classifier, training, calibration), llm/ (client, self-gate)
-│   ├── controller/       ← Controller loop, actions, state extractor, limits
-│   ├── evaluation/       ← Grounding, quality, latency, cost, calibration metrics
-│   ├── experiments/      ← vanilla / selfgate / jevgate / matrix runners
-│   ├── analysis/         ← Statistics, error taxonomy, report generator
-│   └── data/             ← Benchmark and trajectory schemas
-├── configs/              ← YAML configs (base.yaml, conditions/)
-├── data/                 ← Seed benchmark, trajectories, training data
-└── tests/                ← pytest suite
-```
-
-### Testing and development
-
-The full suite runs offline with no API key, using a fake LLM client:
+Prerequisites: Python ≥ 3.11 with [uv](https://docs.astral.sh/uv/), Node.js ≥ 18. Ollama is optional (only for the
+real-LLM race and the Decision Lab).
 
 ```powershell
-uv run pytest
-uv run pytest --cov=jev_cot --cov-report=term-missing
-uv run ruff check src/ tests/
-uv run ruff format src/ tests/
-uv run mypy src/
+.\start.ps1              # installs, builds the UI, runs the experiment if needed, opens the dashboard
+.\start.ps1 -Rerun       # also re-runs the full experiment (~3 min on a laptop CPU)
 ```
 
----
+Or step by step:
 
-## License
+```powershell
+uv sync --extra dev
+uv run python -m jev_cot.lab.pipeline        # full experiment -> artifacts/lab/results.json
+cd web; npm install; npm run build; cd ..    # dashboard
+uv run jev-lab                               # API + UI on http://localhost:8000
+uv run pytest tests/test_lab.py              # engine tests
+```
 
-The Jev model used for decisions (Qwen3) is Apache-2.0. License for this repository: TBD.
+Frontend development with hot reload: `uv run jev-lab --no-browser` in one terminal, `cd web; npm run dev` in
+another (Vite proxies `/api` to port 8000).
+
+## Repository layout
+
+```
+src/jev_cot/lab/          ← JEV Lab (new)
+  tasks.py                  FinTrace benchmark: 480 tasks, hidden ground truth, company-level splits
+  env.py                    environment dynamics, LLM cost/latency model, answer scoring
+  policies.py               vanilla, simulated self-gate, real Ollama self-gate, JEV (+escalation), oracle
+  jev.py                    JEV v2: XGBoost + temperature/isotonic calibration + TreeSHAP
+  training.py               hindsight relabeling + DAgger
+  stats.py                  paired bootstrap, Wilcoxon, ECE/Brier/NLL, confusion matrices
+  pipeline.py               the end-to-end experiment → artifacts/lab/results.json
+  server.py                 FastAPI backend (results, race, what-if, decide, re-run)
+web/                      ← React 19 + Vite + Tailwind 4 + Recharts + Framer Motion dashboard
+src/jev_cot/{controller,retrieval,models,decision,...}  ← original research scaffold (FAISS retrieval, Gemini client, decision assistant)
+tests/test_lab.py         ← 16 engine tests (plus 172 pre-existing tests)
+```
+
+## API
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/health` | Artifact status and Ollama models |
+| GET | `/api/results` | The full experiment results |
+| POST | `/api/race` | `{task_id, seed, tau, llm}` → step-by-step traces for both gates + oracle |
+| POST | `/api/predict` | `{features}` → JEV decision, calibrated probabilities, SHAP per action |
+| POST | `/api/decide` | `{question, model}` → decision assistant via local Ollama |
+| POST | `/api/experiment/run` | Re-run the experiment in the background; poll `/api/experiment/status` |
+
+## Methodology and honest limitations
+
+* **Simulated environment, real model.** Retrieval outcomes and the LLM self-gate's behaviour come from an
+  explicit, seeded model of well-documented LLM control habits (a deliberation habit, noisy self-assessment,
+  "double-check" over-retrieval, occasionally skipped calculations). JEV itself is a real trained model, and its
+  latency is measured, not modeled. The real-LLM race mode exists so nobody has to take the simulator on faith.
+* **Synthetic corpus.** Passages are generated and labelled as such. Next step: point the pipeline at SEC EDGAR
+  filings using the FAISS retrieval layer already in `src/jev_cot/retrieval/`.
+* **Oracle = hidden state.** It labels and bounds; it is never deployable. JEV only sees 15 observable features.
+* **Cost model.** LLM calls are priced at Gemini 2.5 Flash list price ($0.30 / $2.50 per 1M in/out tokens);
+  latency = TTFT + prefill + decode.
+* **Known weakness.** BRANCH recall is the lowest of the four actions (JEV sometimes retrieves where branching
+  would resolve ambiguity faster). An entailment-based contradiction feature is the obvious v3.
+
+## Related docs
+
+* [Decision Assistant (logprob option scoring)](docs/DECISION-ASSISTANT.md)
+* [Original research design](docs/PROJECT-OVERVIEW.md) · [Intro](docs/INTRO.md) · [Testing guide](docs/TESTING-GUIDE.md)

@@ -1,0 +1,40 @@
+{
+  "size": "M",
+  "features": [
+    "num_steps_taken",
+    "num_retrievals",
+    "num_computations",
+    "num_branches",
+    "evidence_count",
+    "coverage_signal",
+    "last_retrieval_gain",
+    "distinct_documents_seen",
+    "steps_since_progress",
+    "context_ktokens",
+    "has_computed",
+    "has_branched",
+    "question_complexity",
+    "numeric_question",
+    "ambiguity_signal"
+  ],
+  "classes": [
+    "RETRIEVE",
+    "COMPUTE",
+    "BRANCH",
+    "STOP"
+  ],
+  "seed": 42,
+  "calibrated": false,
+  "calibration_method": "temperature",
+  "temperature": 0.9382048284292636,
+  "calibration_selection": {
+    "oof_nll": {
+      "none": 0.10517500713467598,
+      "temperature": 0.10476954281330109,
+      "isotonic": 0.1344248043981189
+    },
+    "chosen": "temperature",
+    "n_states": 1890,
+    "temperature": 0.9382048284292636
+  }
+}

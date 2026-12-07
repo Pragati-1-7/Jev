@@ -1,0 +1,8752 @@
+{
+ "meta": {
+  "version": "jev-lab-1.0",
+  "generated_at": "2026-12-07T20:58:43.563814+00:00",
+  "seed": 42,
+  "quick": false,
+  "eval_seeds": [
+   1000,
+   1001,
+   1002
+  ],
+  "python": "3.11.15",
+  "machine": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+  "runtime_seconds": 170.3,
+  "stages": [
+   {
+    "stage": "Generate FinTrace benchmark",
+    "seconds": 0.43
+   },
+   {
+    "stage": "Train JEV (hindsight + DAgger)",
+    "seconds": 28.0
+   },
+   {
+    "stage": "Calibrate JEV (isotonic)",
+    "seconds": 3.12
+   },
+   {
+    "stage": "Run 5-condition experiment",
+    "seconds": 9.6
+   },
+   {
+    "stage": "Hypothesis tests",
+    "seconds": 0.23
+   },
+   {
+    "stage": "Escalation frontier sweep",
+    "seconds": 10.47
+   },
+   {
+    "stage": "Ablations (labels, size, features, data)",
+    "seconds": 96.81
+   },
+   {
+    "stage": "Cross-sector generalization",
+    "seconds": 19.38
+   },
+   {
+    "stage": "Explainability (TreeSHAP, policy maps)",
+    "seconds": 1.11
+   }
+  ]
+ },
+ "benchmark": {
+  "n_tasks": 480,
+  "companies": {
+   "MSFT": {
+    "name": "Microsoft",
+    "sector": "Technology"
+   },
+   "CRM": {
+    "name": "Salesforce",
+    "sector": "Technology"
+   },
+   "ORCL": {
+    "name": "Oracle",
+    "sector": "Technology"
+   },
+   "ADBE": {
+    "name": "Adobe",
+    "sector": "Technology"
+   },
+   "NOW": {
+    "name": "ServiceNow",
+    "sector": "Technology"
+   },
+   "INTU": {
+    "name": "Intuit",
+    "sector": "Technology"
+   },
+   "CAT": {
+    "name": "Caterpillar",
+    "sector": "Industrials"
+   },
+   "HON": {
+    "name": "Honeywell",
+    "sector": "Industrials"
+   },
+   "DE": {
+    "name": "Deere",
+    "sector": "Industrials"
+   },
+   "MMM": {
+    "name": "3M",
+    "sector": "Industrials"
+   },
+   "GE": {
+    "name": "GE Aerospace",
+    "sector": "Industrials"
+   },
+   "EMR": {
+    "name": "Emerson",
+    "sector": "Industrials"
+   }
+  },
+  "splits": {
+   "train": [
+    "MSFT",
+    "CRM",
+    "ORCL",
+    "CAT",
+    "HON",
+    "DE"
+   ],
+   "calib": [
+    "ADBE",
+    "MMM"
+   ],
+   "test": [
+    "NOW",
+    "INTU",
+    "GE",
+    "EMR"
+   ]
+  },
+  "split_sizes": {
+   "train": 240,
+   "calib": 80,
+   "test": 160
+  },
+  "question_types": {
+   "factual_retrieval": {
+    "count": 96,
+    "avg_required": 1.0,
+    "compute_rate": 0.0,
+    "avg_ambiguity": 0.09636458333333335,
+    "avg_precision": 0.8140104166666667
+   },
+   "calculation": {
+    "count": 96,
+    "avg_required": 2.0,
+    "compute_rate": 1.0,
+    "avg_ambiguity": 0.15605208333333334,
+    "avg_precision": 0.6825625
+   },
+   "comparison": {
+    "count": 96,
+    "avg_required": 2.5625,
+    "compute_rate": 0.5208333333333334,
+    "avg_ambiguity": 0.2815,
+    "avg_precision": 0.62884375
+   },
+   "multi_document_synthesis": {
+    "count": 96,
+    "avg_required": 3.5520833333333335,
+    "compute_rate": 0.3125,
+    "avg_ambiguity": 0.50828125,
+    "avg_precision": 0.49303125
+   },
+   "causal_analysis": {
+    "count": 96,
+    "avg_required": 2.4375,
+    "compute_rate": 0.0,
+    "avg_ambiguity": 0.6846354166666667,
+    "avg_precision": 0.4468229166666666
+   }
+  },
+  "training_states": 17114,
+  "calibration_states": 1890,
+  "test_states": 958
+ },
+ "cost_model": {
+  "price_in_per_mtok": 0.3,
+  "price_out_per_mtok": 2.5,
+  "ttft_ms": 250.0,
+  "prefill_ms_per_token": 0.04,
+  "decode_ms_per_token": 9.0,
+  "retrieval_ms": 140.0,
+  "max_steps": 15,
+  "pricing_reference": "Gemini 2.5 Flash list price"
+ },
+ "conditions": {
+  "vanilla": {
+   "label": "Vanilla RAG",
+   "short": "A",
+   "desc": "One retrieval, then answer"
+  },
+  "selfgate": {
+   "label": "LLM Self-Gate",
+   "short": "B",
+   "desc": "The LLM decides every step"
+  },
+  "jevgate": {
+   "label": "JEV-Gate",
+   "short": "C",
+   "desc": "Calibrated classifier decides"
+  },
+  "jev_escalate": {
+   "label": "JEV + Escalation",
+   "short": "C+",
+   "desc": "JEV decides; calls below 80% confidence go to the LLM"
+  },
+  "oracle": {
+   "label": "Oracle",
+   "short": "\u2605",
+   "desc": "Perfect information upper bound"
+  }
+ },
+ "summary": {
+  "vanilla": {
+   "cost_usd": {
+    "mean": 0.00149,
+    "ci_low": 0.00149,
+    "ci_high": 0.00149
+   },
+   "latency_ms": {
+    "mean": 3622.0,
+    "ci_low": 3622.0,
+    "ci_high": 3622.0
+   },
+   "steps": {
+    "mean": 2.0,
+    "ci_low": 2.0,
+    "ci_high": 2.0
+   },
+   "llm_calls": {
+    "mean": 1.0,
+    "ci_low": 1.0,
+    "ci_high": 1.0
+   },
+   "gate_llm_calls": {
+    "mean": 0.0,
+    "ci_low": 0.0,
+    "ci_high": 0.0
+   },
+   "unnecessary_ops": {
+    "mean": 0.0,
+    "ci_low": 0.0,
+    "ci_high": 0.0
+   },
+   "grounding_recall": {
+    "mean": 0.353125,
+    "ci_low": 0.3084895833333333,
+    "ci_high": 0.3970703124999999
+   },
+   "grounding_precision": {
+    "mean": 0.6166666666666666,
+    "ci_low": 0.5729166666666667,
+    "ci_high": 0.6604166666666667
+   },
+   "quality": {
+    "mean": 0.2508954251126432,
+    "ci_low": 0.20201941924940464,
+    "ci_high": 0.3004673239230641
+   },
+   "correct": {
+    "mean": 0.24791666666666665,
+    "ci_low": 0.19375,
+    "ci_high": 0.30624999999999997
+   },
+   "unsupported_claims": {
+    "mean": 1.7145833333333331,
+    "ci_low": 1.5479166666666666,
+    "ci_high": 1.88125
+   },
+   "in_tokens": {
+    "mean": 2050.0,
+    "ci_low": 2050.0,
+    "ci_high": 2050.0
+   },
+   "escalations": {
+    "mean": 0.0,
+    "ci_low": 0.0,
+    "ci_high": 0.0
+   },
+   "latency_p50": 3622.0,
+   "latency_p95": 3622.0,
+   "n_episodes": 480
+  },
+  "selfgate": {
+   "cost_usd": {
+    "mean": 0.012022033333333333,
+    "ci_low": 0.011036444218749998,
+    "ci_high": 0.01298583208333333
+   },
+   "latency_ms": {
+    "mean": 12718.435000000001,
+    "ci_low": 11991.936041666668,
+    "ci_high": 13448.917104166667
+   },
+   "steps": {
+    "mean": 7.2458333333333345,
+    "ci_low": 6.8040104166666655,
+    "ci_high": 7.687552083333333
+   },
+   "llm_calls": {
+    "mean": 9.654166666666665,
+    "ci_low": 9.077083333333334,
+    "ci_high": 10.229270833333334
+   },
+   "gate_llm_calls": {
+    "mean": 7.2458333333333345,
+    "ci_low": 6.8040104166666655,
+    "ci_high": 7.687552083333333
+   },
+   "unnecessary_ops": {
+    "mean": 1.9916666666666667,
+    "ci_low": 1.8020833333333335,
+    "ci_high": 2.1770833333333335
+   },
+   "grounding_recall": {
+    "mean": 0.9107638888888889,
+    "ci_low": 0.8901041666666666,
+    "ci_high": 0.9305555555555557
+   },
+   "grounding_precision": {
+    "mean": 0.5489107593795094,
+    "ci_low": 0.5242732233044733,
+    "ci_high": 0.5735185786435786
+   },
+   "quality": {
+    "mean": 0.8149471664398582,
+    "ci_low": 0.7850944276190241,
+    "ci_high": 0.843522165266335
+   },
+   "correct": {
+    "mean": 0.81875,
+    "ci_low": 0.78125,
+    "ci_high": 0.85625
+   },
+   "unsupported_claims": {
+    "mean": 0.275,
+    "ci_low": 0.21244791666666665,
+    "ci_high": 0.3416666666666667
+   },
+   "in_tokens": {
+    "mean": 32373.791666666668,
+    "ci_low": 29469.867708333335,
+    "ci_high": 35206.541145833326
+   },
+   "escalations": {
+    "mean": 0.0,
+    "ci_low": 0.0,
+    "ci_high": 0.0
+   },
+   "latency_p50": 11326.4,
+   "latency_p95": 24339.87999999999,
+   "n_episodes": 480
+  },
+  "jevgate": {
+   "cost_usd": {
+    "mean": 0.0025522187500000002,
+    "ci_low": 0.002417125,
+    "ci_high": 0.0026830328125
+   },
+   "latency_ms": {
+    "mean": 5377.636106668208,
+    "ci_low": 5133.207637855713,
+    "ci_high": 5618.053047857771
+   },
+   "steps": {
+    "mean": 5.964583333333333,
+    "ci_low": 5.5375,
+    "ci_high": 6.3979687499999995
+   },
+   "llm_calls": {
+    "mean": 1.45625,
+    "ci_low": 1.38125,
+    "ci_high": 1.53125
+   },
+   "gate_llm_calls": {
+    "mean": 0.0,
+    "ci_low": 0.0,
+    "ci_high": 0.0
+   },
+   "unnecessary_ops": {
+    "mean": 0.12083333333333332,
+    "ci_low": 0.07083333333333333,
+    "ci_high": 0.17291666666666666
+   },
+   "grounding_recall": {
+    "mean": 0.9723958333333332,
+    "ci_low": 0.9623263888888889,
+    "ci_high": 0.9821223958333335
+   },
+   "grounding_precision": {
+    "mean": 0.6686113365800865,
+    "ci_low": 0.6364986734908609,
+    "ci_high": 0.7005361445556758
+   },
+   "quality": {
+    "mean": 0.920938665183629,
+    "ci_low": 0.9001914021194587,
+    "ci_high": 0.9405069219675146
+   },
+   "correct": {
+    "mean": 0.90625,
+    "ci_low": 0.8770833333333332,
+    "ci_high": 0.9354166666666666
+   },
+   "unsupported_claims": {
+    "mean": 0.09166666666666665,
+    "ci_low": 0.05833333333333333,
+    "ci_high": 0.125
+   },
+   "in_tokens": {
+    "mean": 4640.208333333333,
+    "ci_low": 4331.4453125,
+    "ci_high": 4944.692708333331
+   },
+   "escalations": {
+    "mean": 0.0,
+    "ci_low": 0.0,
+    "ci_high": 0.0
+   },
+   "latency_p50": 4598.5417999936035,
+   "latency_p95": 7803.999679974455,
+   "n_episodes": 480
+  },
+  "jev_escalate": {
+   "cost_usd": {
+    "mean": 0.0032378083333333336,
+    "ci_low": 0.0029730364583333336,
+    "ci_high": 0.0034971752604166665
+   },
+   "latency_ms": {
+    "mean": 5882.994235210487,
+    "ci_low": 5574.936204215631,
+    "ci_high": 6178.513809500892
+   },
+   "steps": {
+    "mean": 6.0875,
+    "ci_low": 5.654166666666667,
+    "ci_high": 6.51875
+   },
+   "llm_calls": {
+    "mean": 1.9729166666666664,
+    "ci_low": 1.8020833333333335,
+    "ci_high": 2.1479687499999995
+   },
+   "gate_llm_calls": {
+    "mean": 0.4395833333333333,
+    "ci_low": 0.32291666666666663,
+    "ci_high": 0.575
+   },
+   "unnecessary_ops": {
+    "mean": 0.25625,
+    "ci_low": 0.17916666666666664,
+    "ci_high": 0.33546874999999976
+   },
+   "grounding_recall": {
+    "mean": 0.9717013888888889,
+    "ci_low": 0.9614583333333334,
+    "ci_high": 0.9814279513888889
+   },
+   "grounding_precision": {
+    "mean": 0.6640951930014429,
+    "ci_low": 0.6313635612073112,
+    "ci_high": 0.6972177654521404
+   },
+   "quality": {
+    "mean": 0.9176301106110725,
+    "ci_low": 0.8957293857105119,
+    "ci_high": 0.9377303944382998
+   },
+   "correct": {
+    "mean": 0.9104166666666668,
+    "ci_low": 0.8791666666666668,
+    "ci_high": 0.9395833333333332
+   },
+   "unsupported_claims": {
+    "mean": 0.09375,
+    "ci_low": 0.06041666666666666,
+    "ci_high": 0.1271354166666664
+   },
+   "in_tokens": {
+    "mean": 6659.708333333333,
+    "ci_low": 5939.753125,
+    "ci_high": 7402.590625
+   },
+   "escalations": {
+    "mean": 0.4395833333333333,
+    "ci_low": 0.32291666666666663,
+    "ci_high": 0.575
+   },
+   "latency_p50": 6118.033799977857,
+   "latency_p95": 9765.713199970969,
+   "n_episodes": 480
+  },
+  "oracle": {
+   "cost_usd": {
+    "mean": 0.0025448437500000002,
+    "ci_low": 0.00240749609375,
+    "ci_high": 0.002680625
+   },
+   "latency_ms": {
+    "mean": 5346.525,
+    "ci_low": 5094.6034375,
+    "ci_high": 5586.31375
+   },
+   "steps": {
+    "mean": 5.979166666666667,
+    "ci_low": 5.552083333333333,
+    "ci_high": 6.410468750000001
+   },
+   "llm_calls": {
+    "mean": 1.44375,
+    "ci_low": 1.3625,
+    "ci_high": 1.51875
+   },
+   "gate_llm_calls": {
+    "mean": 0.0,
+    "ci_low": 0.0,
+    "ci_high": 0.0
+   },
+   "unnecessary_ops": {
+    "mean": 0.0,
+    "ci_low": 0.0,
+    "ci_high": 0.0
+   },
+   "grounding_recall": {
+    "mean": 0.9736111111111111,
+    "ci_low": 0.9624956597222223,
+    "ci_high": 0.9838541666666668
+   },
+   "grounding_precision": {
+    "mean": 0.669829395141895,
+    "ci_low": 0.638050736156205,
+    "ci_high": 0.7025256038810724
+   },
+   "quality": {
+    "mean": 0.9447385941695682,
+    "ci_low": 0.9290837849490271,
+    "ci_high": 0.9594955696186833
+   },
+   "correct": {
+    "mean": 0.9395833333333334,
+    "ci_low": 0.91875,
+    "ci_high": 0.9625
+   },
+   "unsupported_claims": {
+    "mean": 0.0875,
+    "ci_low": 0.05208333333333333,
+    "ci_high": 0.12708333333333333
+   },
+   "in_tokens": {
+    "mean": 4641.666666666666,
+    "ci_low": 4319.565104166667,
+    "ci_high": 4951.0703125
+   },
+   "escalations": {
+    "mean": 0.0,
+    "ci_low": 0.0,
+    "ci_high": 0.0
+   },
+   "latency_p50": 4444.0,
+   "latency_p95": 7796.0,
+   "n_episodes": 480
+  }
+ },
+ "distributions": {
+  "latency_bins": [
+   0.0,
+   1382.1528,
+   2764.3056,
+   4146.4584,
+   5528.6112,
+   6910.764,
+   8292.9168,
+   9675.0696,
+   11057.2224,
+   12439.3752,
+   13821.528,
+   15203.6808,
+   16585.8336,
+   17967.9864,
+   19350.1392,
+   20732.292,
+   22114.4448,
+   23496.5976,
+   24878.7504,
+   26260.9032,
+   27643.056,
+   29025.2088,
+   30407.3616,
+   31789.5144,
+   33171.6672,
+   34553.82
+  ],
+  "cost_bins": [
+   0.0,
+   0.001626156,
+   0.003252312,
+   0.0048784679999999995,
+   0.006504624,
+   0.008130779999999999,
+   0.009756935999999999,
+   0.011383092,
+   0.013009248,
+   0.014635404,
+   0.016261559999999998,
+   0.017887715999999998,
+   0.019513871999999998,
+   0.021140027999999998,
+   0.022766184,
+   0.02439234,
+   0.026018496,
+   0.027644652,
+   0.029270808,
+   0.030896964,
+   0.032523119999999996,
+   0.034149276,
+   0.035775431999999996,
+   0.037401588,
+   0.039027743999999996,
+   0.0406539
+  ],
+  "latency": {
+   "vanilla": [
+    0,
+    0,
+    480,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "selfgate": [
+    0,
+    0,
+    0,
+    34,
+    49,
+    27,
+    73,
+    43,
+    46,
+    43,
+    35,
+    17,
+    24,
+    17,
+    16,
+    11,
+    10,
+    14,
+    6,
+    2,
+    8,
+    4,
+    0,
+    1,
+    0
+   ],
+   "jevgate": [
+    0,
+    0,
+    217,
+    44,
+    85,
+    134,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "jev_escalate": [
+    0,
+    0,
+    182,
+    53,
+    81,
+    113,
+    26,
+    11,
+    10,
+    2,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "oracle": [
+    0,
+    0,
+    222,
+    45,
+    83,
+    130,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "cost": {
+   "vanilla": [
+    480,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "selfgate": [
+    0,
+    34,
+    65,
+    58,
+    50,
+    38,
+    38,
+    29,
+    22,
+    23,
+    22,
+    17,
+    8,
+    12,
+    12,
+    15,
+    10,
+    5,
+    6,
+    4,
+    3,
+    4,
+    4,
+    1,
+    0
+   ],
+   "jevgate": [
+    81,
+    265,
+    134,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "jev_escalate": [
+    79,
+    219,
+    117,
+    29,
+    17,
+    9,
+    3,
+    4,
+    2,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "oracle": [
+    81,
+    269,
+    130,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ "by_qtype": {
+  "vanilla": {
+   "factual_retrieval": {
+    "cost_usd": 0.00149,
+    "latency_ms": 3622.0,
+    "steps": 2.0,
+    "quality": 0.84375,
+    "grounding_recall": 0.84375,
+    "correct": 0.84375
+   },
+   "calculation": {
+    "cost_usd": 0.00149,
+    "latency_ms": 3622.0,
+    "steps": 2.0,
+    "quality": 0.12945272566927502,
+    "grounding_recall": 0.3541666666666667,
+    "correct": 0.09375
+   },
+   "comparison": {
+    "cost_usd": 0.00149,
+    "latency_ms": 3622.0,
+    "steps": 2.0,
+    "quality": 0.1150767127371259,
+    "grounding_recall": 0.2222222222222222,
+    "correct": 0.125
+   },
+   "multi_document_synthesis": {
+    "cost_usd": 0.00149,
+    "latency_ms": 3622.0,
+    "steps": 2.0,
+    "quality": 0.0585702121078396,
+    "grounding_recall": 0.13368055555555555,
+    "correct": 0.041666666666666664
+   },
+   "causal_analysis": {
+    "cost_usd": 0.00149,
+    "latency_ms": 3622.0,
+    "steps": 2.0,
+    "quality": 0.10762747504897537,
+    "grounding_recall": 0.21180555555555555,
+    "correct": 0.13541666666666666
+   }
+  },
+  "selfgate": {
+   "factual_retrieval": {
+    "cost_usd": 0.004648375000000001,
+    "latency_ms": 7025.8875,
+    "steps": 3.5,
+    "quality": 0.9940625000000001,
+    "grounding_recall": 1.0,
+    "correct": 1.0
+   },
+   "calculation": {
+    "cost_usd": 0.009066854166666668,
+    "latency_ms": 10355.545833333334,
+    "steps": 6.4375,
+    "quality": 0.7849114085391687,
+    "grounding_recall": 0.9635416666666666,
+    "correct": 0.7604166666666666
+   },
+   "comparison": {
+    "cost_usd": 0.012018125,
+    "latency_ms": 12756.708333333334,
+    "steps": 7.552083333333333,
+    "quality": 0.8587775457578825,
+    "grounding_recall": 0.9375,
+    "correct": 0.8854166666666666
+   },
+   "multi_document_synthesis": {
+    "cost_usd": 0.018503,
+    "latency_ms": 17220.087499999998,
+    "steps": 10.0625,
+    "quality": 0.6873070339987257,
+    "grounding_recall": 0.814236111111111,
+    "correct": 0.6875
+   },
+   "causal_analysis": {
+    "cost_usd": 0.0158738125,
+    "latency_ms": 16233.945833333333,
+    "steps": 8.677083333333334,
+    "quality": 0.7496773439035143,
+    "grounding_recall": 0.8385416666666666,
+    "correct": 0.7604166666666666
+   }
+  },
+  "jevgate": {
+   "factual_retrieval": {
+    "cost_usd": 0.00151921875,
+    "latency_ms": 3652.30445416773,
+    "steps": 2.1770833333333335,
+    "quality": 1.0,
+    "grounding_recall": 1.0,
+    "correct": 1.0
+   },
+   "calculation": {
+    "cost_usd": 0.0019003124999999999,
+    "latency_ms": 4087.0753125036113,
+    "steps": 5.135416666666667,
+    "quality": 0.8992379135058407,
+    "grounding_recall": 0.9947916666666666,
+    "correct": 0.875
+   },
+   "comparison": {
+    "cost_usd": 0.0025048437499999997,
+    "latency_ms": 5256.2985427073245,
+    "steps": 6.177083333333333,
+    "quality": 0.9669074075625327,
+    "grounding_recall": 0.9930555555555557,
+    "correct": 0.96875
+   },
+   "multi_document_synthesis": {
+    "cost_usd": 0.0034470312499999996,
+    "latency_ms": 6856.158554171256,
+    "steps": 8.96875,
+    "quality": 0.8368659399970296,
+    "grounding_recall": 0.9227430555555555,
+    "correct": 0.78125
+   },
+   "causal_analysis": {
+    "cost_usd": 0.0033896875000000003,
+    "latency_ms": 7036.343669791121,
+    "steps": 7.364583333333333,
+    "quality": 0.9016820648527416,
+    "grounding_recall": 0.951388888888889,
+    "correct": 0.90625
+   }
+  },
+  "jev_escalate": {
+   "factual_retrieval": {
+    "cost_usd": 0.0015564583333333333,
+    "latency_ms": 3726.1651843753157,
+    "steps": 2.1770833333333335,
+    "quality": 1.0,
+    "grounding_recall": 1.0,
+    "correct": 1.0
+   },
+   "calculation": {
+    "cost_usd": 0.0024570833333333333,
+    "latency_ms": 4496.394108333106,
+    "steps": 5.354166666666667,
+    "quality": 0.8972691635058408,
+    "grounding_recall": 0.9947916666666666,
+    "correct": 0.875
+   },
+   "comparison": {
+    "cost_usd": 0.00316525,
+    "latency_ms": 5872.0637041685,
+    "steps": 6.260416666666667,
+    "quality": 0.9573894960622966,
+    "grounding_recall": 0.986111111111111,
+    "correct": 0.9791666666666666
+   },
+   "multi_document_synthesis": {
+    "cost_usd": 0.0050135,
+    "latency_ms": 7871.884081249217,
+    "steps": 9.145833333333334,
+    "quality": 0.8291047417823695,
+    "grounding_recall": 0.9227430555555555,
+    "correct": 0.78125
+   },
+   "causal_analysis": {
+    "cost_usd": 0.00399675,
+    "latency_ms": 7448.464097926299,
+    "steps": 7.5,
+    "quality": 0.904387151704856,
+    "grounding_recall": 0.954861111111111,
+    "correct": 0.9166666666666666
+   }
+  },
+  "oracle": {
+   "factual_retrieval": {
+    "cost_usd": 0.00151921875,
+    "latency_ms": 3650.6875,
+    "steps": 2.1770833333333335,
+    "quality": 1.0,
+    "grounding_recall": 1.0,
+    "correct": 1.0
+   },
+   "calculation": {
+    "cost_usd": 0.00186125,
+    "latency_ms": 3998.5,
+    "steps": 5.25,
+    "quality": 0.9851129135058407,
+    "grounding_recall": 0.9947916666666666,
+    "correct": 0.9895833333333334
+   },
+   "comparison": {
+    "cost_usd": 0.0024100000000000002,
+    "latency_ms": 5013.75,
+    "steps": 6.15625,
+    "quality": 0.9720636575625328,
+    "grounding_recall": 0.9930555555555557,
+    "correct": 0.9791666666666666
+   },
+   "multi_document_synthesis": {
+    "cost_usd": 0.00353546875,
+    "latency_ms": 7031.375,
+    "steps": 8.989583333333334,
+    "quality": 0.8608641100467948,
+    "grounding_recall": 0.9253472222222223,
+    "correct": 0.8125
+   },
+   "causal_analysis": {
+    "cost_usd": 0.0033982812500000007,
+    "latency_ms": 7038.3125,
+    "steps": 7.322916666666667,
+    "quality": 0.905652289732673,
+    "grounding_recall": 0.954861111111111,
+    "correct": 0.9166666666666666
+   }
+  }
+ },
+ "by_sector": {
+  "vanilla": {
+   "Technology": {
+    "cost_usd": 0.0014899999999999996,
+    "latency_ms": 3622.0,
+    "steps": 2.0,
+    "quality": 0.2527107093401169,
+    "grounding_recall": 0.3600694444444444,
+    "correct": 0.25
+   },
+   "Industrials": {
+    "cost_usd": 0.0014899999999999996,
+    "latency_ms": 3622.0,
+    "steps": 2.0,
+    "quality": 0.2490801408851695,
+    "grounding_recall": 0.34618055555555555,
+    "correct": 0.24583333333333332
+   }
+  },
+  "selfgate": {
+   "Technology": {
+    "cost_usd": 0.012322020833333334,
+    "latency_ms": 12767.741666666667,
+    "steps": 7.383333333333334,
+    "quality": 0.8284626376415136,
+    "grounding_recall": 0.9225694444444444,
+    "correct": 0.8375
+   },
+   "Industrials": {
+    "cost_usd": 0.011722045833333335,
+    "latency_ms": 12669.128333333332,
+    "steps": 7.108333333333333,
+    "quality": 0.8014316952382027,
+    "grounding_recall": 0.8989583333333333,
+    "correct": 0.8
+   }
+  },
+  "jevgate": {
+   "Technology": {
+    "cost_usd": 0.0025298125,
+    "latency_ms": 5326.948655417541,
+    "steps": 5.975,
+    "quality": 0.9320075581261027,
+    "grounding_recall": 0.978125,
+    "correct": 0.9083333333333333
+   },
+   "Industrials": {
+    "cost_usd": 0.0025746249999999997,
+    "latency_ms": 5428.323557918876,
+    "steps": 5.954166666666667,
+    "quality": 0.9098697722411552,
+    "grounding_recall": 0.9666666666666667,
+    "correct": 0.9041666666666667
+   }
+  },
+  "jev_escalate": {
+   "Technology": {
+    "cost_usd": 0.0032021291666666663,
+    "latency_ms": 5851.286824169275,
+    "steps": 6.058333333333334,
+    "quality": 0.9252734549822347,
+    "grounding_recall": 0.9753472222222221,
+    "correct": 0.9125
+   },
+   "Industrials": {
+    "cost_usd": 0.0032734875,
+    "latency_ms": 5914.701646251701,
+    "steps": 6.116666666666666,
+    "quality": 0.9099867662399104,
+    "grounding_recall": 0.9680555555555556,
+    "correct": 0.9083333333333333
+   }
+  },
+  "oracle": {
+   "Technology": {
+    "cost_usd": 0.0025210624999999994,
+    "latency_ms": 5294.625,
+    "steps": 5.983333333333333,
+    "quality": 0.9538793168264651,
+    "grounding_recall": 0.9815972222222221,
+    "correct": 0.9375
+   },
+   "Industrials": {
+    "cost_usd": 0.002568625,
+    "latency_ms": 5398.425,
+    "steps": 5.975,
+    "quality": 0.9355978715126713,
+    "grounding_recall": 0.965625,
+    "correct": 0.9416666666666667
+   }
+  }
+ },
+ "action_mix": {
+  "selfgate": {
+   "RETRIEVE": 355,
+   "STOP": 78,
+   "BRANCH": 41,
+   "COMPUTE": 36,
+   "CONTINUE": 82
+  },
+  "jevgate": {
+   "RETRIEVE": 333,
+   "STOP": 80,
+   "COMPUTE": 32,
+   "BRANCH": 37
+  },
+  "jev_escalate": {
+   "RETRIEVE": 333,
+   "STOP": 80,
+   "BRANCH": 39,
+   "COMPUTE": 32,
+   "CONTINUE": 8
+  },
+  "oracle": {
+   "RETRIEVE": 349,
+   "STOP": 80,
+   "COMPUTE": 29,
+   "BRANCH": 34
+  }
+ },
+ "hypotheses": [
+  {
+   "id": "H1",
+   "title": "Fewer unnecessary operations",
+   "claim": "JEV performs fewer wasted actions than the LLM self-gate",
+   "metric": "unnecessary_ops",
+   "test": "Wilcoxon signed-rank (one-sided) + paired bootstrap CI",
+   "result": {
+    "mean_a": 1.9916666666666667,
+    "mean_b": 0.12083333333333332,
+    "diff": -1.8708333333333331,
+    "ci_low": -2.05625,
+    "ci_high": -1.6916666666666664,
+    "rel_change": -0.9393305439330543,
+    "p_value": 2.504754700787615e-28,
+    "cohens_dz": -1.5993788365973047,
+    "n": 160
+   },
+   "supported": true
+  },
+  {
+   "id": "H2",
+   "title": "Lower end-to-end latency",
+   "claim": "JEV lowers latency per query, including JEV's own inference time",
+   "metric": "latency_ms",
+   "test": "Wilcoxon signed-rank (one-sided) + paired bootstrap CI",
+   "result": {
+    "mean_a": 12718.435000000001,
+    "mean_b": 5377.636106668208,
+    "diff": -7340.798893331792,
+    "ci_low": -7882.436657362853,
+    "ci_high": -6799.744759902348,
+    "rel_change": -0.5771778440768688,
+    "p_value": 2.619767310188155e-28,
+    "cohens_dz": -2.0321360281329186,
+    "n": 160
+   },
+   "supported": true
+  },
+  {
+   "id": "H3",
+   "title": "Lower cost per query",
+   "claim": "JEV lowers USD cost per completed query",
+   "metric": "cost_usd",
+   "test": "Wilcoxon signed-rank (one-sided) + paired bootstrap CI",
+   "result": {
+    "mean_a": 0.012022033333333333,
+    "mean_b": 0.0025522187500000002,
+    "diff": -0.009469814583333333,
+    "ci_low": -0.01035211375,
+    "ci_high": -0.008605526302083333,
+    "rel_change": -0.7877049015557546,
+    "p_value": 2.6195942973190946e-28,
+    "cohens_dz": -1.6704695670299874,
+    "n": 160
+   },
+   "supported": true
+  },
+  {
+   "id": "H4",
+   "title": "Grounding holds",
+   "claim": "Evidence recall is non-inferior (margin \u22120.05)",
+   "metric": "grounding_recall",
+   "test": "Non-inferiority: 95% CI lower bound of \u0394 > \u22120.05",
+   "result": {
+    "mean_a": 0.9107638888888889,
+    "mean_b": 0.9723958333333332,
+    "diff": 0.06163194444444444,
+    "ci_low": 0.045138888888888895,
+    "ci_high": 0.07934461805555558,
+    "rel_change": 0.06767060617613418,
+    "p_value": 5.705327098209539e-09,
+    "cohens_dz": 0.5489619167733739,
+    "n": 160
+   },
+   "supported": true
+  },
+  {
+   "id": "H5",
+   "title": "Answer quality holds",
+   "claim": "Answer quality is non-inferior (margin \u22120.05)",
+   "metric": "quality",
+   "test": "Non-inferiority: 95% CI lower bound of \u0394 > \u22120.05",
+   "result": {
+    "mean_a": 0.8149471664398582,
+    "mean_b": 0.920938665183629,
+    "diff": 0.10599149874377074,
+    "ci_low": 0.08519072981280686,
+    "ci_high": 0.12804821287052323,
+    "rel_change": 0.13005934999050364,
+    "p_value": 1.9962866141599807e-20,
+    "cohens_dz": 0.7524800140411848,
+    "n": 160
+   },
+   "supported": true
+  },
+  {
+   "id": "H6",
+   "title": "Confidence is calibrated",
+   "claim": "JEV's confidence matches its accuracy (ECE \u2264 0.05)",
+   "method": "temperature",
+   "metric": "ece",
+   "test": "Expected Calibration Error, 10 bins, held-out companies",
+   "result": {
+    "ece": 0.03189205102980265,
+    "ece_raw": 0.027904887848955583,
+    "brier": 0.10647693276405334
+   },
+   "supported": true
+  }
+ ],
+ "escalation": {
+  "tau": 0.8,
+  "tau_star": 0.0,
+  "selection": {
+   "tau": 0.0,
+   "target_quality": 0.8573120116073255,
+   "candidates": [
+    {
+     "tau": 0.0,
+     "quality": 0.9402437196486677,
+     "cost_usd": 0.0024902500000000003
+    },
+    {
+     "tau": 0.5,
+     "quality": 0.9402437196486677,
+     "cost_usd": 0.0024902500000000003
+    },
+    {
+     "tau": 0.6,
+     "quality": 0.9457398238712045,
+     "cost_usd": 0.00256655
+    },
+    {
+     "tau": 0.7,
+     "quality": 0.9372503200782134,
+     "cost_usd": 0.0028155125
+    },
+    {
+     "tau": 0.8,
+     "quality": 0.9376253200782134,
+     "cost_usd": 0.003198425
+    },
+    {
+     "tau": 0.9,
+     "quality": 0.9025709429627643,
+     "cost_usd": 0.0041378125
+    }
+   ]
+  },
+  "vs_selfgate": {
+   "cost_usd": {
+    "mean_a": 0.012022033333333333,
+    "mean_b": 0.0032378083333333336,
+    "diff": -0.008784225,
+    "ci_low": -0.009618656041666666,
+    "ci_high": -0.007951778958333334,
+    "rel_change": -0.7306771455743759,
+    "p_value": 5.239188594638189e-28,
+    "cohens_dz": -1.6040648910623971,
+    "n": 160
+   },
+   "latency_ms": {
+    "mean_a": 12718.435000000001,
+    "mean_b": 5882.994235210487,
+    "diff": -6835.440764789513,
+    "ci_low": -7384.936080664652,
+    "ci_high": -6294.582745158418,
+    "rel_change": -0.5374435427621018,
+    "p_value": 5.23953462037631e-28,
+    "cohens_dz": -1.906500315584331,
+    "n": 160
+   },
+   "quality": {
+    "mean_a": 0.8149471664398582,
+    "mean_b": 0.9176301106110725,
+    "diff": 0.1026829441712143,
+    "ci_low": 0.08093424465194578,
+    "ci_high": 0.12503249726403892,
+    "rel_change": 0.12599951064286832,
+    "p_value": 1.0438254527903272e-18,
+    "cohens_dz": 0.7045445149091837,
+    "n": 160
+   },
+   "grounding_recall": {
+    "mean_a": 0.9107638888888889,
+    "mean_b": 0.9717013888888889,
+    "diff": 0.0609375,
+    "ci_low": 0.043576388888888894,
+    "ci_high": 0.07934027777777777,
+    "rel_change": 0.06690812047274113,
+    "p_value": 3.806409413432381e-08,
+    "cohens_dz": 0.5198957182408711,
+    "n": 160
+   }
+  },
+  "frontier": [
+   {
+    "tau": 0.0,
+    "cost_usd": 0.00258590625,
+    "latency_ms": 5410.532059373958,
+    "quality": 0.9120147888144003,
+    "correct": 0.90625,
+    "escalation_rate": 0.0
+   },
+   {
+    "tau": 0.4,
+    "cost_usd": 0.00258590625,
+    "latency_ms": 5410.577019377974,
+    "quality": 0.9120147888144003,
+    "correct": 0.90625,
+    "escalation_rate": 0.0
+   },
+   {
+    "tau": 0.5,
+    "cost_usd": 0.0025911250000000005,
+    "latency_ms": 5414.861777498302,
+    "quality": 0.9120147888144003,
+    "correct": 0.90625,
+    "escalation_rate": 0.0010141987829614604
+   },
+   {
+    "tau": 0.6,
+    "cost_usd": 0.00275685,
+    "latency_ms": 5538.934400623543,
+    "quality": 0.908319558289557,
+    "correct": 0.90625,
+    "escalation_rate": 0.019095477386934675
+   },
+   {
+    "tau": 0.7,
+    "cost_usd": 0.00301421875,
+    "latency_ms": 5719.8609643750515,
+    "quality": 0.907573191416233,
+    "correct": 0.90625,
+    "escalation_rate": 0.043521266073194856
+   },
+   {
+    "tau": 0.75,
+    "cost_usd": 0.003249418749999999,
+    "latency_ms": 5898.23559375018,
+    "quality": 0.9064133951868577,
+    "correct": 0.90625,
+    "escalation_rate": 0.0611439842209073
+   },
+   {
+    "tau": 0.8,
+    "cost_usd": 0.0033666875,
+    "latency_ms": 5995.371267496057,
+    "quality": 0.9059046720971142,
+    "correct": 0.90625,
+    "escalation_rate": 0.07692307692307693
+   },
+   {
+    "tau": 0.85,
+    "cost_usd": 0.003627175,
+    "latency_ms": 6193.800409999231,
+    "quality": 0.8987996985195508,
+    "correct": 0.9,
+    "escalation_rate": 0.11295034079844206
+   },
+   {
+    "tau": 0.9,
+    "cost_usd": 0.004093743749999999,
+    "latency_ms": 6560.732464371618,
+    "quality": 0.8897924532722022,
+    "correct": 0.89375,
+    "escalation_rate": 0.15895953757225434
+   },
+   {
+    "tau": 0.95,
+    "cost_usd": 0.005030043749999999,
+    "latency_ms": 7275.561453128027,
+    "quality": 0.8869530054001574,
+    "correct": 0.89375,
+    "escalation_rate": 0.2511715089034677
+   },
+   {
+    "tau": 1.0,
+    "cost_usd": 0.012359350000000002,
+    "latency_ms": 13023.463175626468,
+    "quality": 0.8316708689358083,
+    "correct": 0.83125,
+    "escalation_rate": 1.0
+   }
+  ]
+ },
+ "calibration": {
+  "raw": {
+   "ece": 0.027904887848955583,
+   "mce": 0.4649088978767395,
+   "brier": 0.1053231880068779,
+   "nll": 0.19468583166599274,
+   "accuracy": 0.9290187891440501,
+   "mean_confidence": 0.9569237232208252,
+   "bins": [
+    {
+     "lo": 0.0,
+     "hi": 0.1,
+     "n": 0,
+     "confidence": null,
+     "accuracy": null
+    },
+    {
+     "lo": 0.1,
+     "hi": 0.2,
+     "n": 0,
+     "confidence": null,
+     "accuracy": null
+    },
+    {
+     "lo": 0.2,
+     "hi": 0.30000000000000004,
+     "n": 0,
+     "confidence": null,
+     "accuracy": null
+    },
+    {
+     "lo": 0.30000000000000004,
+     "hi": 0.4,
+     "n": 1,
+     "confidence": 0.38888758420944214,
+     "accuracy": 0.0
+    },
+    {
+     "lo": 0.4,
+     "hi": 0.5,
+     "n": 1,
+     "confidence": 0.4649088978767395,
+     "accuracy": 0.0
+    },
+    {
+     "lo": 0.5,
+     "hi": 0.6000000000000001,
+     "n": 19,
+     "confidence": 0.5374653935432434,
+     "accuracy": 0.42105263157894735
+    },
+    {
+     "lo": 0.6000000000000001,
+     "hi": 0.7000000000000001,
+     "n": 19,
+     "confidence": 0.6547600626945496,
+     "accuracy": 0.5263157894736842
+    },
+    {
+     "lo": 0.7000000000000001,
+     "hi": 0.8,
+     "n": 32,
+     "confidence": 0.7537075281143188,
+     "accuracy": 0.75
+    },
+    {
+     "lo": 0.8,
+     "hi": 0.9,
+     "n": 45,
+     "confidence": 0.8552880883216858,
+     "accuracy": 0.6888888888888889
+    },
+    {
+     "lo": 0.9,
+     "hi": 1.0,
+     "n": 841,
+     "confidence": 0.9876577854156494,
+     "accuracy": 0.9714625445897741
+    }
+   ],
+   "confidence_hist": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    1,
+    12,
+    7,
+    7,
+    12,
+    13,
+    19,
+    19,
+    26,
+    63,
+    778
+   ]
+  },
+  "calibrated": {
+   "ece": 0.03189205102980265,
+   "mce": 0.47275835275650024,
+   "brier": 0.10647693276405334,
+   "nll": 0.19955091178417206,
+   "accuracy": 0.9290187891440501,
+   "mean_confidence": 0.9609108567237854,
+   "bins": [
+    {
+     "lo": 0.0,
+     "hi": 0.1,
+     "n": 0,
+     "confidence": null,
+     "accuracy": null
+    },
+    {
+     "lo": 0.1,
+     "hi": 0.2,
+     "n": 0,
+     "confidence": null,
+     "accuracy": null
+    },
+    {
+     "lo": 0.2,
+     "hi": 0.30000000000000004,
+     "n": 0,
+     "confidence": null,
+     "accuracy": null
+    },
+    {
+     "lo": 0.30000000000000004,
+     "hi": 0.4,
+     "n": 1,
+     "confidence": 0.39299076795578003,
+     "accuracy": 0.0
+    },
+    {
+     "lo": 0.4,
+     "hi": 0.5,
+     "n": 1,
+     "confidence": 0.47275835275650024,
+     "accuracy": 0.0
+    },
+    {
+     "lo": 0.5,
+     "hi": 0.6000000000000001,
+     "n": 19,
+     "confidence": 0.5437626838684082,
+     "accuracy": 0.42105263157894735
+    },
+    {
+     "lo": 0.6000000000000001,
+     "hi": 0.7000000000000001,
+     "n": 15,
+     "confidence": 0.6602002382278442,
+     "accuracy": 0.5333333333333333
+    },
+    {
+     "lo": 0.7000000000000001,
+     "hi": 0.8,
+     "n": 28,
+     "confidence": 0.7503169775009155,
+     "accuracy": 0.6785714285714286
+    },
+    {
+     "lo": 0.8,
+     "hi": 0.9,
+     "n": 46,
+     "confidence": 0.8539416193962097,
+     "accuracy": 0.7608695652173914
+    },
+    {
+     "lo": 0.9,
+     "hi": 1.0,
+     "n": 848,
+     "confidence": 0.9895780086517334,
+     "accuracy": 0.9669811320754716
+    }
+   ],
+   "confidence_hist": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    1,
+    12,
+    7,
+    6,
+    9,
+    16,
+    12,
+    20,
+    26,
+    49,
+    799
+   ]
+  },
+  "method": "temperature",
+  "selection": {
+   "oof_nll": {
+    "none": 0.10517500713467598,
+    "temperature": 0.10476954281330109,
+    "isotonic": 0.1344248043981189
+   },
+   "chosen": "temperature",
+   "n_states": 1890,
+   "temperature": 0.9382048284292636
+  }
+ },
+ "classification": {
+  "classes": [
+   "RETRIEVE",
+   "COMPUTE",
+   "BRANCH",
+   "STOP"
+  ],
+  "confusion": [
+   [
+    627,
+    3,
+    7,
+    2
+   ],
+   [
+    4,
+    50,
+    0,
+    6
+   ],
+   [
+    29,
+    0,
+    66,
+    5
+   ],
+   [
+    6,
+    6,
+    0,
+    147
+   ]
+  ],
+  "per_class": {
+   "RETRIEVE": {
+    "precision": 0.9414414414414415,
+    "recall": 0.9812206572769953,
+    "f1": 0.960919540229885,
+    "support": 639
+   },
+   "COMPUTE": {
+    "precision": 0.847457627118644,
+    "recall": 0.8333333333333334,
+    "f1": 0.8403361344537815,
+    "support": 60
+   },
+   "BRANCH": {
+    "precision": 0.9041095890410958,
+    "recall": 0.66,
+    "f1": 0.7630057803468209,
+    "support": 100
+   },
+   "STOP": {
+    "precision": 0.91875,
+    "recall": 0.9245283018867925,
+    "f1": 0.9216300940438872,
+    "support": 159
+   }
+  },
+  "accuracy": 0.9290187891440501,
+  "macro_f1": 0.8714728872685936
+ },
+ "training": {
+  "dagger": [
+   {
+    "round": 0,
+    "dataset_size": 4545,
+    "train_acc": 0.9777777777777777,
+    "onpolicy_val_acc": 0.9354120267260579
+   },
+   {
+    "round": 1,
+    "dataset_size": 8703,
+    "train_acc": 0.9797770883603355,
+    "onpolicy_val_acc": 0.9466666666666667
+   },
+   {
+    "round": 2,
+    "dataset_size": 12983,
+    "train_acc": 0.9815142879149658,
+    "onpolicy_val_acc": 0.9730941704035875
+   },
+   {
+    "round": 3,
+    "dataset_size": 17114,
+    "train_acc": 0.9836975575552179,
+    "onpolicy_val_acc": 0.9730941704035875
+   }
+  ],
+  "size": "M",
+  "params": {
+   "n_estimators": 80,
+   "max_depth": 4,
+   "learning_rate": 0.15
+  }
+ },
+ "ablations": {
+  "labels": [
+   {
+    "variant": "Imitation of LLM (original design)",
+    "key": "imitation",
+    "quality": 0.8382016133984092,
+    "cost_usd": 0.0026035500000000005,
+    "unnecessary_ops": 0.95,
+    "steps": 6.78125,
+    "oracle_agreement": 0.7922755741127349
+   },
+   {
+    "variant": "Hindsight relabeling",
+    "key": "hindsight",
+    "quality": 0.9033694484783045,
+    "cost_usd": 0.002576125,
+    "unnecessary_ops": 0.13125,
+    "steps": 6.1625,
+    "oracle_agreement": 0.9196242171189979
+   },
+   {
+    "variant": "Hindsight + DAgger (JEV v2)",
+    "key": "dagger",
+    "quality": 0.9120147888144003,
+    "cost_usd": 0.00258590625,
+    "unnecessary_ops": 0.125,
+    "steps": 6.1625,
+    "oracle_agreement": 0.9290187891440501
+   }
+  ],
+  "size": [
+   {
+    "size": "S",
+    "trees": 100,
+    "leaves": 382,
+    "params": {
+     "n_estimators": 25,
+     "max_depth": 2,
+     "learning_rate": 0.3
+    },
+    "accuracy": 0.9196242171189979,
+    "ece": 0.04182073729023307,
+    "latency": {
+     "p50_ms": 0.5053500062786043,
+     "p95_ms": 1.0114249889738858,
+     "p99_ms": 1.477692016342189,
+     "mean_ms": 0.5845573685579247
+    },
+    "quality": 0.9074982316075253,
+    "cost_usd": 0.00259853125,
+    "unnecessary_ops": 0.15,
+    "steps": 6.16875
+   },
+   {
+    "size": "M",
+    "trees": 320,
+    "leaves": 3718,
+    "params": {
+     "n_estimators": 80,
+     "max_depth": 4,
+     "learning_rate": 0.15
+    },
+    "accuracy": 0.9290187891440501,
+    "ece": 0.03189205102980265,
+    "latency": {
+     "p50_ms": 0.668349995976314,
+     "p95_ms": 1.1713949817931282,
+     "p99_ms": 1.5201320024789309,
+     "mean_ms": 0.7451697375233236
+    },
+    "quality": 0.9120147888144003,
+    "cost_usd": 0.00258590625,
+    "unnecessary_ops": 0.125,
+    "steps": 6.1625
+   },
+   {
+    "size": "L",
+    "trees": 880,
+    "leaves": 21688,
+    "params": {
+     "n_estimators": 220,
+     "max_depth": 6,
+     "learning_rate": 0.08
+    },
+    "accuracy": 0.9237995824634656,
+    "ece": 0.03304068983721082,
+    "latency": {
+     "p50_ms": 1.3292500079842284,
+     "p95_ms": 2.1084700070787226,
+     "p99_ms": 2.9456630017375556,
+     "mean_ms": 1.4540218410394645
+    },
+    "quality": 0.9038925096929568,
+    "cost_usd": 0.0025568124999999996,
+    "unnecessary_ops": 0.1,
+    "steps": 6.1625
+   }
+  ],
+  "features": [
+   {
+    "group": "All features",
+    "accuracy": 0.9290187891440501,
+    "quality": 0.9120147888144003,
+    "cost_usd": 0.00258590625,
+    "unnecessary_ops": 0.125,
+    "steps": 6.1625
+   },
+   {
+    "group": "\u2212 Progress counters",
+    "removed": [
+     "num_steps_taken",
+     "num_retrievals",
+     "num_computations",
+     "num_branches"
+    ],
+    "accuracy": 0.918580375782881,
+    "quality": 0.9110684226053432,
+    "cost_usd": 0.002589,
+    "unnecessary_ops": 0.14375,
+    "steps": 6.19375
+   },
+   {
+    "group": "\u2212 Evidence signals",
+    "removed": [
+     "evidence_count",
+     "coverage_signal",
+     "last_retrieval_gain",
+     "distinct_documents_seen"
+    ],
+    "accuracy": 0.7807933194154488,
+    "quality": 0.7589172223692271,
+    "cost_usd": 0.0025755937499999998,
+    "unnecessary_ops": 0.68125,
+    "steps": 6.09375
+   },
+   {
+    "group": "\u2212 Tool state",
+    "removed": [
+     "has_computed",
+     "has_branched",
+     "steps_since_progress",
+     "context_ktokens"
+    ],
+    "accuracy": 0.9237995824634656,
+    "quality": 0.9094044816075252,
+    "cost_usd": 0.002589,
+    "unnecessary_ops": 0.125,
+    "steps": 6.16875
+   },
+   {
+    "group": "\u2212 Question priors",
+    "removed": [
+     "question_complexity",
+     "numeric_question",
+     "ambiguity_signal"
+    ],
+    "accuracy": 0.7703549060542797,
+    "quality": 0.8426175369702624,
+    "cost_usd": 0.00296071875,
+    "unnecessary_ops": 0.44375,
+    "steps": 5.975
+   }
+  ],
+  "learning_curve": [
+   {
+    "fraction": 0.01,
+    "n_states": 171,
+    "accuracy": 0.9144050104384134,
+    "quality": 0.9090586531701241,
+    "cost_usd": 0.00260471875,
+    "unnecessary_ops": 0.16875,
+    "steps": 6.21875
+   },
+   {
+    "fraction": 0.03,
+    "n_states": 513,
+    "accuracy": 0.9081419624217119,
+    "quality": 0.9109086531701243,
+    "cost_usd": 0.0026165625,
+    "unnecessary_ops": 0.1625,
+    "steps": 6.23125
+   },
+   {
+    "fraction": 0.1,
+    "n_states": 1711,
+    "accuracy": 0.9217118997912317,
+    "quality": 0.9165908776294531,
+    "cost_usd": 0.0026327812499999997,
+    "unnecessary_ops": 0.16875,
+    "steps": 6.2125
+   },
+   {
+    "fraction": 0.25,
+    "n_states": 4278,
+    "accuracy": 0.9321503131524008,
+    "quality": 0.9152647888144003,
+    "cost_usd": 0.0025933749999999998,
+    "unnecessary_ops": 0.125,
+    "steps": 6.1625
+   },
+   {
+    "fraction": 0.5,
+    "n_states": 8557,
+    "accuracy": 0.9237995824634656,
+    "quality": 0.9071376180644528,
+    "cost_usd": 0.0025676249999999996,
+    "unnecessary_ops": 0.11875,
+    "steps": 6.1625
+   },
+   {
+    "fraction": 1.0,
+    "n_states": 17114,
+    "accuracy": 0.9321503131524008,
+    "quality": 0.918732563402014,
+    "cost_usd": 0.00259646875,
+    "unnecessary_ops": 0.1375,
+    "steps": 6.16875
+   }
+  ]
+ },
+ "generalization": [
+  {
+   "train": "Technology",
+   "test": "Technology",
+   "in_domain": true,
+   "accuracy": 0.9235412474849095,
+   "quality": 0.9410247405207789,
+   "cost_usd": 0.0025933749999999998
+  },
+  {
+   "train": "Technology",
+   "test": "Industrials",
+   "in_domain": false,
+   "accuracy": 0.9285714285714286,
+   "quality": 0.9024041626921477,
+   "cost_usd": 0.0026613749999999997
+  },
+  {
+   "train": "Industrials",
+   "test": "Technology",
+   "in_domain": false,
+   "accuracy": 0.8941908713692946,
+   "quality": 0.9228651171101252,
+   "cost_usd": 0.0025444375
+  },
+  {
+   "train": "Industrials",
+   "test": "Industrials",
+   "in_domain": true,
+   "accuracy": 0.8728813559322034,
+   "quality": 0.8683183787148494,
+   "cost_usd": 0.0025691875
+  }
+ ],
+ "explainability": {
+  "features": [
+   "num_steps_taken",
+   "num_retrievals",
+   "num_computations",
+   "num_branches",
+   "evidence_count",
+   "coverage_signal",
+   "last_retrieval_gain",
+   "distinct_documents_seen",
+   "steps_since_progress",
+   "context_ktokens",
+   "has_computed",
+   "has_branched",
+   "question_complexity",
+   "numeric_question",
+   "ambiguity_signal"
+  ],
+  "descriptions": {
+   "num_steps_taken": "Controller steps executed so far",
+   "num_retrievals": "RETRIEVE calls so far",
+   "num_computations": "Calculator calls so far",
+   "num_branches": "Parallel sub-investigations so far",
+   "evidence_count": "Passages in the evidence buffer (relevant + noise)",
+   "coverage_signal": "Cheap verifier's estimate of how much required evidence is in hand (noisy)",
+   "last_retrieval_gain": "1 if the most recent retrieval added a new relevant passage",
+   "distinct_documents_seen": "Distinct filings touched",
+   "steps_since_progress": "Steps since the evidence buffer last gained a relevant passage",
+   "context_ktokens": "Context window size, thousands of tokens",
+   "has_computed": "A calculation has been performed",
+   "has_branched": "A branch/merge has been performed",
+   "question_complexity": "Entities/metrics the question names (parsed from text)",
+   "numeric_question": "Question phrasing asks for a number/percentage",
+   "ambiguity_signal": "Hedge/causal cue strength in the question text"
+  },
+  "groups": {
+   "Progress counters": [
+    "num_steps_taken",
+    "num_retrievals",
+    "num_computations",
+    "num_branches"
+   ],
+   "Evidence signals": [
+    "evidence_count",
+    "coverage_signal",
+    "last_retrieval_gain",
+    "distinct_documents_seen"
+   ],
+   "Tool state": [
+    "has_computed",
+    "has_branched",
+    "steps_since_progress",
+    "context_ktokens"
+   ],
+   "Question priors": [
+    "question_complexity",
+    "numeric_question",
+    "ambiguity_signal"
+   ]
+  },
+  "importance": {
+   "overall": {
+    "num_steps_taken": 0.02697,
+    "num_retrievals": 0.15324,
+    "num_computations": 0.09285,
+    "num_branches": 0.76603,
+    "evidence_count": 0.17003,
+    "coverage_signal": 1.86519,
+    "last_retrieval_gain": 0.06348,
+    "distinct_documents_seen": 0.03867,
+    "steps_since_progress": 0.09712,
+    "context_ktokens": 0.19916,
+    "has_computed": 0.10436,
+    "has_branched": 0.06665,
+    "question_complexity": 0.30234,
+    "numeric_question": 0.294,
+    "ambiguity_signal": 0.53823
+   },
+   "per_class": {
+    "RETRIEVE": {
+     "num_steps_taken": 0.03451,
+     "num_retrievals": 0.08987,
+     "num_computations": 0.05082,
+     "num_branches": 0.60194,
+     "evidence_count": 0.04162,
+     "coverage_signal": 1.62926,
+     "last_retrieval_gain": 0.013,
+     "distinct_documents_seen": 0.04257,
+     "steps_since_progress": 0.22094,
+     "context_ktokens": 0.16896,
+     "has_computed": 0.05527,
+     "has_branched": 0.04053,
+     "question_complexity": 0.14619,
+     "numeric_question": 0.06083,
+     "ambiguity_signal": 0.33794
+    },
+    "COMPUTE": {
+     "num_steps_taken": 0.0038,
+     "num_retrievals": 0.14562,
+     "num_computations": 0.16134,
+     "num_branches": 0.01121,
+     "evidence_count": 0.51156,
+     "coverage_signal": 2.33484,
+     "last_retrieval_gain": 0.08137,
+     "distinct_documents_seen": 0.00641,
+     "steps_since_progress": 0.11313,
+     "context_ktokens": 0.12083,
+     "has_computed": 0.21513,
+     "has_branched": 0.0,
+     "question_complexity": 0.38948,
+     "numeric_question": 0.68214,
+     "ambiguity_signal": 0.53695
+    },
+    "BRANCH": {
+     "num_steps_taken": 0.05405,
+     "num_retrievals": 0.00362,
+     "num_computations": 0.01684,
+     "num_branches": 2.39884,
+     "evidence_count": 0.00114,
+     "coverage_signal": 0.04566,
+     "last_retrieval_gain": 0.0133,
+     "distinct_documents_seen": 0.002,
+     "steps_since_progress": 0.02005,
+     "context_ktokens": 0.41096,
+     "has_computed": 0.0,
+     "has_branched": 0.22606,
+     "question_complexity": 0.38254,
+     "numeric_question": 0.17285,
+     "ambiguity_signal": 1.21175
+    },
+    "STOP": {
+     "num_steps_taken": 0.01553,
+     "num_retrievals": 0.37384,
+     "num_computations": 0.14239,
+     "num_branches": 0.05213,
+     "evidence_count": 0.12578,
+     "coverage_signal": 3.451,
+     "last_retrieval_gain": 0.14624,
+     "distinct_documents_seen": 0.1037,
+     "steps_since_progress": 0.03435,
+     "context_ktokens": 0.09589,
+     "has_computed": 0.14702,
+     "has_branched": 0.0,
+     "question_complexity": 0.29114,
+     "numeric_question": 0.26017,
+     "ambiguity_signal": 0.06628
+    }
+   }
+  },
+  "policy_maps": [
+   {
+    "name": "Numeric question, not yet computed",
+    "base": {
+     "question_complexity": 2.0,
+     "numeric_question": 1.0,
+     "ambiguity_signal": 0.15,
+     "has_computed": 0.0,
+     "has_branched": 0.0
+    },
+    "x": [
+     0.0,
+     0.05,
+     0.1,
+     0.15,
+     0.2,
+     0.25,
+     0.3,
+     0.35,
+     0.4,
+     0.45,
+     0.5,
+     0.55,
+     0.6,
+     0.65,
+     0.7,
+     0.75,
+     0.8,
+     0.85,
+     0.9,
+     0.95,
+     1.0
+    ],
+    "y": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ],
+    "cells": [
+     {
+      "steps": 0,
+      "coverage": 0.0,
+      "action": "RETRIEVE",
+      "confidence": 0.9823325276374817
+     },
+     {
+      "steps": 0,
+      "coverage": 0.05,
+      "action": "RETRIEVE",
+      "confidence": 0.9837471842765808
+     },
+     {
+      "steps": 0,
+      "coverage": 0.1,
+      "action": "RETRIEVE",
+      "confidence": 0.9837471842765808
+     },
+     {
+      "steps": 0,
+      "coverage": 0.15,
+      "action": "RETRIEVE",
+      "confidence": 0.9837471842765808
+     },
+     {
+      "steps": 0,
+      "coverage": 0.2,
+      "action": "RETRIEVE",
+      "confidence": 0.9837471842765808
+     },
+     {
+      "steps": 0,
+      "coverage": 0.25,
+      "action": "RETRIEVE",
+      "confidence": 0.9837471842765808
+     },
+     {
+      "steps": 0,
+      "coverage": 0.3,
+      "action": "RETRIEVE",
+      "confidence": 0.9837471842765808
+     },
+     {
+      "steps": 0,
+      "coverage": 0.35,
+      "action": "RETRIEVE",
+      "confidence": 0.9837471842765808
+     },
+     {
+      "steps": 0,
+      "coverage": 0.4,
+      "action": "RETRIEVE",
+      "confidence": 0.9837471842765808
+     },
+     {
+      "steps": 0,
+      "coverage": 0.45,
+      "action": "RETRIEVE",
+      "confidence": 0.98585444688797
+     },
+     {
+      "steps": 0,
+      "coverage": 0.5,
+      "action": "RETRIEVE",
+      "confidence": 0.98585444688797
+     },
+     {
+      "steps": 0,
+      "coverage": 0.55,
+      "action": "RETRIEVE",
+      "confidence": 0.98585444688797
+     },
+     {
+      "steps": 0,
+      "coverage": 0.6,
+      "action": "RETRIEVE",
+      "confidence": 0.9858415126800537
+     },
+     {
+      "steps": 0,
+      "coverage": 0.65,
+      "action": "RETRIEVE",
+      "confidence": 0.9857876300811768
+     },
+     {
+      "steps": 0,
+      "coverage": 0.7,
+      "action": "RETRIEVE",
+      "confidence": 0.9737706780433655
+     },
+     {
+      "steps": 0,
+      "coverage": 0.75,
+      "action": "RETRIEVE",
+      "confidence": 0.9199389815330505
+     },
+     {
+      "steps": 0,
+      "coverage": 0.8,
+      "action": "RETRIEVE",
+      "confidence": 0.6211132407188416
+     },
+     {
+      "steps": 0,
+      "coverage": 0.85,
+      "action": "STOP",
+      "confidence": 0.8255894780158997
+     },
+     {
+      "steps": 0,
+      "coverage": 0.9,
+      "action": "STOP",
+      "confidence": 0.916730523109436
+     },
+     {
+      "steps": 0,
+      "coverage": 0.95,
+      "action": "STOP",
+      "confidence": 0.9453546404838562
+     },
+     {
+      "steps": 0,
+      "coverage": 1.0,
+      "action": "STOP",
+      "confidence": 0.954544186592102
+     },
+     {
+      "steps": 1,
+      "coverage": 0.0,
+      "action": "RETRIEVE",
+      "confidence": 0.9818693995475769
+     },
+     {
+      "steps": 1,
+      "coverage": 0.05,
+      "action": "RETRIEVE",
+      "confidence": 0.9832520484924316
+     },
+     {
+      "steps": 1,
+      "coverage": 0.1,
+      "action": "RETRIEVE",
+      "confidence": 0.9832520484924316
+     },
+     {
+      "steps": 1,
+      "coverage": 0.15,
+      "action": "RETRIEVE",
+      "confidence": 0.9832520484924316
+     },
+     {
+      "steps": 1,
+      "coverage": 0.2,
+      "action": "RETRIEVE",
+      "confidence": 0.9832520484924316
+     },
+     {
+      "steps": 1,
+      "coverage": 0.25,
+      "action": "RETRIEVE",
+      "confidence": 0.9832520484924316
+     },
+     {
+      "steps": 1,
+      "coverage": 0.3,
+      "action": "RETRIEVE",
+      "confidence": 0.9832520484924316
+     },
+     {
+      "steps": 1,
+      "coverage": 0.35,
+      "action": "RETRIEVE",
+      "confidence": 0.9836704730987549
+     },
+     {
+      "steps": 1,
+      "coverage": 0.4,
+      "action": "RETRIEVE",
+      "confidence": 0.9862133860588074
+     },
+     {
+      "steps": 1,
+      "coverage": 0.45,
+      "action": "RETRIEVE",
+      "confidence": 0.9879760146141052
+     },
+     {
+      "steps": 1,
+      "coverage": 0.5,
+      "action": "RETRIEVE",
+      "confidence": 0.9879760146141052
+     },
+     {
+      "steps": 1,
+      "coverage": 0.55,
+      "action": "RETRIEVE",
+      "confidence": 0.9879760146141052
+     },
+     {
+      "steps": 1,
+      "coverage": 0.6,
+      "action": "RETRIEVE",
+      "confidence": 0.9879606366157532
+     },
+     {
+      "steps": 1,
+      "coverage": 0.65,
+      "action": "RETRIEVE",
+      "confidence": 0.9878971576690674
+     },
+     {
+      "steps": 1,
+      "coverage": 0.7,
+      "action": "RETRIEVE",
+      "confidence": 0.9671056866645813
+     },
+     {
+      "steps": 1,
+      "coverage": 0.75,
+      "action": "RETRIEVE",
+      "confidence": 0.8820944428443909
+     },
+     {
+      "steps": 1,
+      "coverage": 0.8,
+      "action": "RETRIEVE",
+      "confidence": 0.48584040999412537
+     },
+     {
+      "steps": 1,
+      "coverage": 0.85,
+      "action": "STOP",
+      "confidence": 0.8827998638153076
+     },
+     {
+      "steps": 1,
+      "coverage": 0.9,
+      "action": "STOP",
+      "confidence": 0.9506300687789917
+     },
+     {
+      "steps": 1,
+      "coverage": 0.95,
+      "action": "STOP",
+      "confidence": 0.9694766402244568
+     },
+     {
+      "steps": 1,
+      "coverage": 1.0,
+      "action": "STOP",
+      "confidence": 0.9755644798278809
+     },
+     {
+      "steps": 2,
+      "coverage": 0.0,
+      "action": "RETRIEVE",
+      "confidence": 0.9794794917106628
+     },
+     {
+      "steps": 2,
+      "coverage": 0.05,
+      "action": "RETRIEVE",
+      "confidence": 0.9808979630470276
+     },
+     {
+      "steps": 2,
+      "coverage": 0.1,
+      "action": "RETRIEVE",
+      "confidence": 0.9808979630470276
+     },
+     {
+      "steps": 2,
+      "coverage": 0.15,
+      "action": "RETRIEVE",
+      "confidence": 0.9808979630470276
+     },
+     {
+      "steps": 2,
+      "coverage": 0.2,
+      "action": "RETRIEVE",
+      "confidence": 0.9808979630470276
+     },
+     {
+      "steps": 2,
+      "coverage": 0.25,
+      "action": "RETRIEVE",
+      "confidence": 0.9808979630470276
+     },
+     {
+      "steps": 2,
+      "coverage": 0.3,
+      "action": "RETRIEVE",
+      "confidence": 0.9808979630470276
+     },
+     {
+      "steps": 2,
+      "coverage": 0.35,
+      "action": "RETRIEVE",
+      "confidence": 0.9813739657402039
+     },
+     {
+      "steps": 2,
+      "coverage": 0.4,
+      "action": "RETRIEVE",
+      "confidence": 0.9842028617858887
+     },
+     {
+      "steps": 2,
+      "coverage": 0.45,
+      "action": "RETRIEVE",
+      "confidence": 0.9861646890640259
+     },
+     {
+      "steps": 2,
+      "coverage": 0.5,
+      "action": "RETRIEVE",
+      "confidence": 0.9861646890640259
+     },
+     {
+      "steps": 2,
+      "coverage": 0.55,
+      "action": "RETRIEVE",
+      "confidence": 0.9861646890640259
+     },
+     {
+      "steps": 2,
+      "coverage": 0.6,
+      "action": "RETRIEVE",
+      "confidence": 0.9861032962799072
+     },
+     {
+      "steps": 2,
+      "coverage": 0.65,
+      "action": "RETRIEVE",
+      "confidence": 0.9858493804931641
+     },
+     {
+      "steps": 2,
+      "coverage": 0.7,
+      "action": "RETRIEVE",
+      "confidence": 0.9721387028694153
+     },
+     {
+      "steps": 2,
+      "coverage": 0.75,
+      "action": "RETRIEVE",
+      "confidence": 0.8406152725219727
+     },
+     {
+      "steps": 2,
+      "coverage": 0.8,
+      "action": "RETRIEVE",
+      "confidence": 0.5712774991989136
+     },
+     {
+      "steps": 2,
+      "coverage": 0.85,
+      "action": "COMPUTE",
+      "confidence": 0.7583595514297485
+     },
+     {
+      "steps": 2,
+      "coverage": 0.9,
+      "action": "COMPUTE",
+      "confidence": 0.8420480489730835
+     },
+     {
+      "steps": 2,
+      "coverage": 0.95,
+      "action": "COMPUTE",
+      "confidence": 0.851870059967041
+     },
+     {
+      "steps": 2,
+      "coverage": 1.0,
+      "action": "COMPUTE",
+      "confidence": 0.8561998605728149
+     },
+     {
+      "steps": 3,
+      "coverage": 0.0,
+      "action": "RETRIEVE",
+      "confidence": 0.9802576899528503
+     },
+     {
+      "steps": 3,
+      "coverage": 0.05,
+      "action": "RETRIEVE",
+      "confidence": 0.9816111326217651
+     },
+     {
+      "steps": 3,
+      "coverage": 0.1,
+      "action": "RETRIEVE",
+      "confidence": 0.9816111326217651
+     },
+     {
+      "steps": 3,
+      "coverage": 0.15,
+      "action": "RETRIEVE",
+      "confidence": 0.9816111326217651
+     },
+     {
+      "steps": 3,
+      "coverage": 0.2,
+      "action": "RETRIEVE",
+      "confidence": 0.9816111326217651
+     },
+     {
+      "steps": 3,
+      "coverage": 0.25,
+      "action": "RETRIEVE",
+      "confidence": 0.9816111326217651
+     },
+     {
+      "steps": 3,
+      "coverage": 0.3,
+      "action": "RETRIEVE",
+      "confidence": 0.9816111326217651
+     },
+     {
+      "steps": 3,
+      "coverage": 0.35,
+      "action": "RETRIEVE",
+      "confidence": 0.982069730758667
+     },
+     {
+      "steps": 3,
+      "coverage": 0.4,
+      "action": "RETRIEVE",
+      "confidence": 0.9847887754440308
+     },
+     {
+      "steps": 3,
+      "coverage": 0.45,
+      "action": "RETRIEVE",
+      "confidence": 0.9866740703582764
+     },
+     {
+      "steps": 3,
+      "coverage": 0.5,
+      "action": "RETRIEVE",
+      "confidence": 0.9866740703582764
+     },
+     {
+      "steps": 3,
+      "coverage": 0.55,
+      "action": "RETRIEVE",
+      "confidence": 0.9866740703582764
+     },
+     {
+      "steps": 3,
+      "coverage": 0.6,
+      "action": "RETRIEVE",
+      "confidence": 0.9866125583648682
+     },
+     {
+      "steps": 3,
+      "coverage": 0.65,
+      "action": "RETRIEVE",
+      "confidence": 0.9863583445549011
+     },
+     {
+      "steps": 3,
+      "coverage": 0.7,
+      "action": "RETRIEVE",
+      "confidence": 0.9726788401603699
+     },
+     {
+      "steps": 3,
+      "coverage": 0.75,
+      "action": "RETRIEVE",
+      "confidence": 0.8411514163017273
+     },
+     {
+      "steps": 3,
+      "coverage": 0.8,
+      "action": "RETRIEVE",
+      "confidence": 0.5718898773193359
+     },
+     {
+      "steps": 3,
+      "coverage": 0.85,
+      "action": "COMPUTE",
+      "confidence": 0.7588338255882263
+     },
+     {
+      "steps": 3,
+      "coverage": 0.9,
+      "action": "COMPUTE",
+      "confidence": 0.842637836933136
+     },
+     {
+      "steps": 3,
+      "coverage": 0.95,
+      "action": "COMPUTE",
+      "confidence": 0.8524736762046814
+     },
+     {
+      "steps": 3,
+      "coverage": 1.0,
+      "action": "COMPUTE",
+      "confidence": 0.8568096160888672
+     },
+     {
+      "steps": 4,
+      "coverage": 0.0,
+      "action": "RETRIEVE",
+      "confidence": 0.9801291823387146
+     },
+     {
+      "steps": 4,
+      "coverage": 0.05,
+      "action": "RETRIEVE",
+      "confidence": 0.9814373254776001
+     },
+     {
+      "steps": 4,
+      "coverage": 0.1,
+      "action": "RETRIEVE",
+      "confidence": 0.9814373254776001
+     },
+     {
+      "steps": 4,
+      "coverage": 0.15,
+      "action": "RETRIEVE",
+      "confidence": 0.9814373254776001
+     },
+     {
+      "steps": 4,
+      "coverage": 0.2,
+      "action": "RETRIEVE",
+      "confidence": 0.9814373254776001
+     },
+     {
+      "steps": 4,
+      "coverage": 0.25,
+      "action": "RETRIEVE",
+      "confidence": 0.9814373254776001
+     },
+     {
+      "steps": 4,
+      "coverage": 0.3,
+      "action": "RETRIEVE",
+      "confidence": 0.9814373254776001
+     },
+     {
+      "steps": 4,
+      "coverage": 0.35,
+      "action": "RETRIEVE",
+      "confidence": 0.9819003343582153
+     },
+     {
+      "steps": 4,
+      "coverage": 0.4,
+      "action": "RETRIEVE",
+      "confidence": 0.9846183657646179
+     },
+     {
+      "steps": 4,
+      "coverage": 0.45,
+      "action": "RETRIEVE",
+      "confidence": 0.986503005027771
+     },
+     {
+      "steps": 4,
+      "coverage": 0.5,
+      "action": "RETRIEVE",
+      "confidence": 0.986503005027771
+     },
+     {
+      "steps": 4,
+      "coverage": 0.55,
+      "action": "RETRIEVE",
+      "confidence": 0.986503005027771
+     },
+     {
+      "steps": 4,
+      "coverage": 0.6,
+      "action": "RETRIEVE",
+      "confidence": 0.9864234328269958
+     },
+     {
+      "steps": 4,
+      "coverage": 0.65,
+      "action": "RETRIEVE",
+      "confidence": 0.9860944747924805
+     },
+     {
+      "steps": 4,
+      "coverage": 0.7,
+      "action": "RETRIEVE",
+      "confidence": 0.9723172783851624
+     },
+     {
+      "steps": 4,
+      "coverage": 0.75,
+      "action": "RETRIEVE",
+      "confidence": 0.8199145197868347
+     },
+     {
+      "steps": 4,
+      "coverage": 0.8,
+      "action": "RETRIEVE",
+      "confidence": 0.5255846381187439
+     },
+     {
+      "steps": 4,
+      "coverage": 0.85,
+      "action": "COMPUTE",
+      "confidence": 0.8028784990310669
+     },
+     {
+      "steps": 4,
+      "coverage": 0.9,
+      "action": "COMPUTE",
+      "confidence": 0.8739201426506042
+     },
+     {
+      "steps": 4,
+      "coverage": 0.95,
+      "action": "COMPUTE",
+      "confidence": 0.8820743560791016
+     },
+     {
+      "steps": 4,
+      "coverage": 1.0,
+      "action": "COMPUTE",
+      "confidence": 0.8856569528579712
+     },
+     {
+      "steps": 5,
+      "coverage": 0.0,
+      "action": "RETRIEVE",
+      "confidence": 0.9800249934196472
+     },
+     {
+      "steps": 5,
+      "coverage": 0.05,
+      "action": "RETRIEVE",
+      "confidence": 0.9814230799674988
+     },
+     {
+      "steps": 5,
+      "coverage": 0.1,
+      "action": "RETRIEVE",
+      "confidence": 0.9814230799674988
+     },
+     {
+      "steps": 5,
+      "coverage": 0.15,
+      "action": "RETRIEVE",
+      "confidence": 0.9814230799674988
+     },
+     {
+      "steps": 5,
+      "coverage": 0.2,
+      "action": "RETRIEVE",
+      "confidence": 0.9814230799674988
+     },
+     {
+      "steps": 5,
+      "coverage": 0.25,
+      "action": "RETRIEVE",
+      "confidence": 0.9814230799674988
+     },
+     {
+      "steps": 5,
+      "coverage": 0.3,
+      "action": "RETRIEVE",
+      "confidence": 0.9814230799674988
+     },
+     {
+      "steps": 5,
+      "coverage": 0.35,
+      "action": "RETRIEVE",
+      "confidence": 0.9818862676620483
+     },
+     {
+      "steps": 5,
+      "coverage": 0.4,
+      "action": "RETRIEVE",
+      "confidence": 0.9846042990684509
+     },
+     {
+      "steps": 5,
+      "coverage": 0.45,
+      "action": "RETRIEVE",
+      "confidence": 0.9864888787269592
+     },
+     {
+      "steps": 5,
+      "coverage": 0.5,
+      "action": "RETRIEVE",
+      "confidence": 0.9864888787269592
+     },
+     {
+      "steps": 5,
+      "coverage": 0.55,
+      "action": "RETRIEVE",
+      "confidence": 0.9864888787269592
+     },
+     {
+      "steps": 5,
+      "coverage": 0.6,
+      "action": "RETRIEVE",
+      "confidence": 0.9864069819450378
+     },
+     {
+      "steps": 5,
+      "coverage": 0.65,
+      "action": "RETRIEVE",
+      "confidence": 0.9860683679580688
+     },
+     {
+      "steps": 5,
+      "coverage": 0.7,
+      "action": "RETRIEVE",
+      "confidence": 0.9725464582443237
+     },
+     {
+      "steps": 5,
+      "coverage": 0.75,
+      "action": "RETRIEVE",
+      "confidence": 0.8182411193847656
+     },
+     {
+      "steps": 5,
+      "coverage": 0.8,
+      "action": "RETRIEVE",
+      "confidence": 0.52125084400177
+     },
+     {
+      "steps": 5,
+      "coverage": 0.85,
+      "action": "COMPUTE",
+      "confidence": 0.8074063658714294
+     },
+     {
+      "steps": 5,
+      "coverage": 0.9,
+      "action": "COMPUTE",
+      "confidence": 0.8739201426506042
+     },
+     {
+      "steps": 5,
+      "coverage": 0.95,
+      "action": "COMPUTE",
+      "confidence": 0.8820743560791016
+     },
+     {
+      "steps": 5,
+      "coverage": 1.0,
+      "action": "COMPUTE",
+      "confidence": 0.8856569528579712
+     },
+     {
+      "steps": 6,
+      "coverage": 0.0,
+      "action": "RETRIEVE",
+      "confidence": 0.9800249934196472
+     },
+     {
+      "steps": 6,
+      "coverage": 0.05,
+      "action": "RETRIEVE",
+      "confidence": 0.9814230799674988
+     },
+     {
+      "steps": 6,
+      "coverage": 0.1,
+      "action": "RETRIEVE",
+      "confidence": 0.9814230799674988
+     },
+     {
+      "steps": 6,
+      "coverage": 0.15,
+      "action": "RETRIEVE",
+      "confidence": 0.9814230799674988
+     },
+     {
+      "steps": 6,
+      "coverage": 0.2,
+      "action": "RETRIEVE",
+      "confidence": 0.9814230799674988
+     },
+     {
+      "steps": 6,
+      "coverage": 0.25,
+      "action": "RETRIEVE",
+      "confidence": 0.9814230799674988
+     },
+     {
+      "steps": 6,
+      "coverage": 0.3,
+      "action": "RETRIEVE",
+      "confidence": 0.9814230799674988
+     },
+     {
+      "steps": 6,
+      "coverage": 0.35,
+      "action": "RETRIEVE",
+      "confidence": 0.9818862676620483
+     },
+     {
+      "steps": 6,
+      "coverage": 0.4,
+      "action": "RETRIEVE",
+      "confidence": 0.9846042990684509
+     },
+     {
+      "steps": 6,
+      "coverage": 0.45,
+      "action": "RETRIEVE",
+      "confidence": 0.9864888787269592
+     },
+     {
+      "steps": 6,
+      "coverage": 0.5,
+      "action": "RETRIEVE",
+      "confidence": 0.9864888787269592
+     },
+     {
+      "steps": 6,
+      "coverage": 0.55,
+      "action": "RETRIEVE",
+      "confidence": 0.9864888787269592
+     },
+     {
+      "steps": 6,
+      "coverage": 0.6,
+      "action": "RETRIEVE",
+      "confidence": 0.9864069819450378
+     },
+     {
+      "steps": 6,
+      "coverage": 0.65,
+      "action": "RETRIEVE",
+      "confidence": 0.9860683679580688
+     },
+     {
+      "steps": 6,
+      "coverage": 0.7,
+      "action": "RETRIEVE",
+      "confidence": 0.9725464582443237
+     },
+     {
+      "steps": 6,
+      "coverage": 0.75,
+      "action": "RETRIEVE",
+      "confidence": 0.8182411193847656
+     },
+     {
+      "steps": 6,
+      "coverage": 0.8,
+      "action": "RETRIEVE",
+      "confidence": 0.52125084400177
+     },
+     {
+      "steps": 6,
+      "coverage": 0.85,
+      "action": "COMPUTE",
+      "confidence": 0.8074063658714294
+     },
+     {
+      "steps": 6,
+      "coverage": 0.9,
+      "action": "COMPUTE",
+      "confidence": 0.8739201426506042
+     },
+     {
+      "steps": 6,
+      "coverage": 0.95,
+      "action": "COMPUTE",
+      "confidence": 0.8820743560791016
+     },
+     {
+      "steps": 6,
+      "coverage": 1.0,
+      "action": "COMPUTE",
+      "confidence": 0.8856569528579712
+     },
+     {
+      "steps": 7,
+      "coverage": 0.0,
+      "action": "RETRIEVE",
+      "confidence": 0.9798387289047241
+     },
+     {
+      "steps": 7,
+      "coverage": 0.05,
+      "action": "RETRIEVE",
+      "confidence": 0.9810917377471924
+     },
+     {
+      "steps": 7,
+      "coverage": 0.1,
+      "action": "RETRIEVE",
+      "confidence": 0.9810917377471924
+     },
+     {
+      "steps": 7,
+      "coverage": 0.15,
+      "action": "RETRIEVE",
+      "confidence": 0.9810917377471924
+     },
+     {
+      "steps": 7,
+      "coverage": 0.2,
+      "action": "RETRIEVE",
+      "confidence": 0.9810917377471924
+     },
+     {
+      "steps": 7,
+      "coverage": 0.25,
+      "action": "RETRIEVE",
+      "confidence": 0.9810917377471924
+     },
+     {
+      "steps": 7,
+      "coverage": 0.3,
+      "action": "RETRIEVE",
+      "confidence": 0.9810917377471924
+     },
+     {
+      "steps": 7,
+      "coverage": 0.35,
+      "action": "RETRIEVE",
+      "confidence": 0.9815630912780762
+     },
+     {
+      "steps": 7,
+      "coverage": 0.4,
+      "action": "RETRIEVE",
+      "confidence": 0.9842793345451355
+     },
+     {
+      "steps": 7,
+      "coverage": 0.45,
+      "action": "RETRIEVE",
+      "confidence": 0.9861626029014587
+     },
+     {
+      "steps": 7,
+      "coverage": 0.5,
+      "action": "RETRIEVE",
+      "confidence": 0.9861626029014587
+     },
+     {
+      "steps": 7,
+      "coverage": 0.55,
+      "action": "RETRIEVE",
+      "confidence": 0.9861626029014587
+     },
+     {
+      "steps": 7,
+      "coverage": 0.6,
+      "action": "RETRIEVE",
+      "confidence": 0.9860641956329346
+     },
+     {
+      "steps": 7,
+      "coverage": 0.65,
+      "action": "RETRIEVE",
+      "confidence": 0.9856576323509216
+     },
+     {
+      "steps": 7,
+      "coverage": 0.7,
+      "action": "RETRIEVE",
+      "confidence": 0.9663518667221069
+     },
+     {
+      "steps": 7,
+      "coverage": 0.75,
+      "action": "RETRIEVE",
+      "confidence": 0.7976905703544617
+     },
+     {
+      "steps": 7,
+      "coverage": 0.8,
+      "action": "RETRIEVE",
+      "confidence": 0.49889522790908813
+     },
+     {
+      "steps": 7,
+      "coverage": 0.85,
+      "action": "COMPUTE",
+      "confidence": 0.7786803841590881
+     },
+     {
+      "steps": 7,
+      "coverage": 0.9,
+      "action": "COMPUTE",
+      "confidence": 0.8374249339103699
+     },
+     {
+      "steps": 7,
+      "coverage": 0.95,
+      "action": "COMPUTE",
+      "confidence": 0.8419123291969299
+     },
+     {
+      "steps": 7,
+      "coverage": 1.0,
+      "action": "COMPUTE",
+      "confidence": 0.8444297313690186
+     },
+     {
+      "steps": 8,
+      "coverage": 0.0,
+      "action": "RETRIEVE",
+      "confidence": 0.9798387289047241
+     },
+     {
+      "steps": 8,
+      "coverage": 0.05,
+      "action": "RETRIEVE",
+      "confidence": 0.9810917377471924
+     },
+     {
+      "steps": 8,
+      "coverage": 0.1,
+      "action": "RETRIEVE",
+      "confidence": 0.9810917377471924
+     },
+     {
+      "steps": 8,
+      "coverage": 0.15,
+      "action": "RETRIEVE",
+      "confidence": 0.9810917377471924
+     },
+     {
+      "steps": 8,
+      "coverage": 0.2,
+      "action": "RETRIEVE",
+      "confidence": 0.9810917377471924
+     },
+     {
+      "steps": 8,
+      "coverage": 0.25,
+      "action": "RETRIEVE",
+      "confidence": 0.9810917377471924
+     },
+     {
+      "steps": 8,
+      "coverage": 0.3,
+      "action": "RETRIEVE",
+      "confidence": 0.9810917377471924
+     },
+     {
+      "steps": 8,
+      "coverage": 0.35,
+      "action": "RETRIEVE",
+      "confidence": 0.9815630912780762
+     },
+     {
+      "steps": 8,
+      "coverage": 0.4,
+      "action": "RETRIEVE",
+      "confidence": 0.9842793345451355
+     },
+     {
+      "steps": 8,
+      "coverage": 0.45,
+      "action": "RETRIEVE",
+      "confidence": 0.9861626029014587
+     },
+     {
+      "steps": 8,
+      "coverage": 0.5,
+      "action": "RETRIEVE",
+      "confidence": 0.9861626029014587
+     },
+     {
+      "steps": 8,
+      "coverage": 0.55,
+      "action": "RETRIEVE",
+      "confidence": 0.9861626029014587
+     },
+     {
+      "steps": 8,
+      "coverage": 0.6,
+      "action": "RETRIEVE",
+      "confidence": 0.9860641956329346
+     },
+     {
+      "steps": 8,
+      "coverage": 0.65,
+      "action": "RETRIEVE",
+      "confidence": 0.9856576323509216
+     },
+     {
+      "steps": 8,
+      "coverage": 0.7,
+      "action": "RETRIEVE",
+      "confidence": 0.9663518667221069
+     },
+     {
+      "steps": 8,
+      "coverage": 0.75,
+      "action": "RETRIEVE",
+      "confidence": 0.7976905703544617
+     },
+     {
+      "steps": 8,
+      "coverage": 0.8,
+      "action": "RETRIEVE",
+      "confidence": 0.49889522790908813
+     },
+     {
+      "steps": 8,
+      "coverage": 0.85,
+      "action": "COMPUTE",
+      "confidence": 0.7786803841590881
+     },
+     {
+      "steps": 8,
+      "coverage": 0.9,
+      "action": "COMPUTE",
+      "confidence": 0.8374249339103699
+     },
+     {
+      "steps": 8,
+      "coverage": 0.95,
+      "action": "COMPUTE",
+      "confidence": 0.8407356142997742
+     },
+     {
+      "steps": 8,
+      "coverage": 1.0,
+      "action": "COMPUTE",
+      "confidence": 0.844370424747467
+     },
+     {
+      "steps": 9,
+      "coverage": 0.0,
+      "action": "RETRIEVE",
+      "confidence": 0.9796488881111145
+     },
+     {
+      "steps": 9,
+      "coverage": 0.05,
+      "action": "RETRIEVE",
+      "confidence": 0.9809673428535461
+     },
+     {
+      "steps": 9,
+      "coverage": 0.1,
+      "action": "RETRIEVE",
+      "confidence": 0.9809673428535461
+     },
+     {
+      "steps": 9,
+      "coverage": 0.15,
+      "action": "RETRIEVE",
+      "confidence": 0.9809673428535461
+     },
+     {
+      "steps": 9,
+      "coverage": 0.2,
+      "action": "RETRIEVE",
+      "confidence": 0.9809673428535461
+     },
+     {
+      "steps": 9,
+      "coverage": 0.25,
+      "action": "RETRIEVE",
+      "confidence": 0.9809673428535461
+     },
+     {
+      "steps": 9,
+      "coverage": 0.3,
+      "action": "RETRIEVE",
+      "confidence": 0.9809673428535461
+     },
+     {
+      "steps": 9,
+      "coverage": 0.35,
+      "action": "RETRIEVE",
+      "confidence": 0.9814419150352478
+     },
+     {
+      "steps": 9,
+      "coverage": 0.4,
+      "action": "RETRIEVE",
+      "confidence": 0.9841575026512146
+     },
+     {
+      "steps": 9,
+      "coverage": 0.45,
+      "action": "RETRIEVE",
+      "confidence": 0.9860403537750244
+     },
+     {
+      "steps": 9,
+      "coverage": 0.5,
+      "action": "RETRIEVE",
+      "confidence": 0.9860403537750244
+     },
+     {
+      "steps": 9,
+      "coverage": 0.55,
+      "action": "RETRIEVE",
+      "confidence": 0.9860403537750244
+     },
+     {
+      "steps": 9,
+      "coverage": 0.6,
+      "action": "RETRIEVE",
+      "confidence": 0.9859323501586914
+     },
+     {
+      "steps": 9,
+      "coverage": 0.65,
+      "action": "RETRIEVE",
+      "confidence": 0.9854862689971924
+     },
+     {
+      "steps": 9,
+      "coverage": 0.7,
+      "action": "RETRIEVE",
+      "confidence": 0.9650730490684509
+     },
+     {
+      "steps": 9,
+      "coverage": 0.75,
+      "action": "RETRIEVE",
+      "confidence": 0.7854991555213928
+     },
+     {
+      "steps": 9,
+      "coverage": 0.8,
+      "action": "RETRIEVE",
+      "confidence": 0.4825626611709595
+     },
+     {
+      "steps": 9,
+      "coverage": 0.85,
+      "action": "COMPUTE",
+      "confidence": 0.7942709922790527
+     },
+     {
+      "steps": 9,
+      "coverage": 0.9,
+      "action": "COMPUTE",
+      "confidence": 0.8496763110160828
+     },
+     {
+      "steps": 9,
+      "coverage": 0.95,
+      "action": "COMPUTE",
+      "confidence": 0.8512765169143677
+     },
+     {
+      "steps": 9,
+      "coverage": 1.0,
+      "action": "COMPUTE",
+      "confidence": 0.8559334874153137
+     },
+     {
+      "steps": 10,
+      "coverage": 0.0,
+      "action": "RETRIEVE",
+      "confidence": 0.9786708950996399
+     },
+     {
+      "steps": 10,
+      "coverage": 0.05,
+      "action": "RETRIEVE",
+      "confidence": 0.97999107837677
+     },
+     {
+      "steps": 10,
+      "coverage": 0.1,
+      "action": "RETRIEVE",
+      "confidence": 0.97999107837677
+     },
+     {
+      "steps": 10,
+      "coverage": 0.15,
+      "action": "RETRIEVE",
+      "confidence": 0.97999107837677
+     },
+     {
+      "steps": 10,
+      "coverage": 0.2,
+      "action": "RETRIEVE",
+      "confidence": 0.97999107837677
+     },
+     {
+      "steps": 10,
+      "coverage": 0.25,
+      "action": "RETRIEVE",
+      "confidence": 0.97999107837677
+     },
+     {
+      "steps": 10,
+      "coverage": 0.3,
+      "action": "RETRIEVE",
+      "confidence": 0.97999107837677
+     },
+     {
+      "steps": 10,
+      "coverage": 0.35,
+      "action": "RETRIEVE",
+      "confidence": 0.9804893732070923
+     },
+     {
+      "steps": 10,
+      "coverage": 0.4,
+      "action": "RETRIEVE",
+      "confidence": 0.9833080768585205
+     },
+     {
+      "steps": 10,
+      "coverage": 0.45,
+      "action": "RETRIEVE",
+      "confidence": 0.9852627515792847
+     },
+     {
+      "steps": 10,
+      "coverage": 0.5,
+      "action": "RETRIEVE",
+      "confidence": 0.9852627515792847
+     },
+     {
+      "steps": 10,
+      "coverage": 0.55,
+      "action": "RETRIEVE",
+      "confidence": 0.9852627515792847
+     },
+     {
+      "steps": 10,
+      "coverage": 0.6,
+      "action": "RETRIEVE",
+      "confidence": 0.9851265549659729
+     },
+     {
+      "steps": 10,
+      "coverage": 0.65,
+      "action": "RETRIEVE",
+      "confidence": 0.9845635890960693
+     },
+     {
+      "steps": 10,
+      "coverage": 0.7,
+      "action": "RETRIEVE",
+      "confidence": 0.963254988193512
+     },
+     {
+      "steps": 10,
+      "coverage": 0.75,
+      "action": "RETRIEVE",
+      "confidence": 0.7788333296775818
+     },
+     {
+      "steps": 10,
+      "coverage": 0.8,
+      "action": "RETRIEVE",
+      "confidence": 0.4711783230304718
+     },
+     {
+      "steps": 10,
+      "coverage": 0.85,
+      "action": "COMPUTE",
+      "confidence": 0.796087920665741
+     },
+     {
+      "steps": 10,
+      "coverage": 0.9,
+      "action": "COMPUTE",
+      "confidence": 0.8449984192848206
+     },
+     {
+      "steps": 10,
+      "coverage": 0.95,
+      "action": "COMPUTE",
+      "confidence": 0.844855785369873
+     },
+     {
+      "steps": 10,
+      "coverage": 1.0,
+      "action": "COMPUTE",
+      "confidence": 0.8489370942115784
+     },
+     {
+      "steps": 11,
+      "coverage": 0.0,
+      "action": "RETRIEVE",
+      "confidence": 0.9786161780357361
+     },
+     {
+      "steps": 11,
+      "coverage": 0.05,
+      "action": "RETRIEVE",
+      "confidence": 0.97999107837677
+     },
+     {
+      "steps": 11,
+      "coverage": 0.1,
+      "action": "RETRIEVE",
+      "confidence": 0.97999107837677
+     },
+     {
+      "steps": 11,
+      "coverage": 0.15,
+      "action": "RETRIEVE",
+      "confidence": 0.97999107837677
+     },
+     {
+      "steps": 11,
+      "coverage": 0.2,
+      "action": "RETRIEVE",
+      "confidence": 0.97999107837677
+     },
+     {
+      "steps": 11,
+      "coverage": 0.25,
+      "action": "RETRIEVE",
+      "confidence": 0.97999107837677
+     },
+     {
+      "steps": 11,
+      "coverage": 0.3,
+      "action": "RETRIEVE",
+      "confidence": 0.97999107837677
+     },
+     {
+      "steps": 11,
+      "coverage": 0.35,
+      "action": "RETRIEVE",
+      "confidence": 0.9804893732070923
+     },
+     {
+      "steps": 11,
+      "coverage": 0.4,
+      "action": "RETRIEVE",
+      "confidence": 0.9833080768585205
+     },
+     {
+      "steps": 11,
+      "coverage": 0.45,
+      "action": "RETRIEVE",
+      "confidence": 0.9852627515792847
+     },
+     {
+      "steps": 11,
+      "coverage": 0.5,
+      "action": "RETRIEVE",
+      "confidence": 0.9852627515792847
+     },
+     {
+      "steps": 11,
+      "coverage": 0.55,
+      "action": "RETRIEVE",
+      "confidence": 0.9852627515792847
+     },
+     {
+      "steps": 11,
+      "coverage": 0.6,
+      "action": "RETRIEVE",
+      "confidence": 0.9851265549659729
+     },
+     {
+      "steps": 11,
+      "coverage": 0.65,
+      "action": "RETRIEVE",
+      "confidence": 0.9845635890960693
+     },
+     {
+      "steps": 11,
+      "coverage": 0.7,
+      "action": "RETRIEVE",
+      "confidence": 0.963254988193512
+     },
+     {
+      "steps": 11,
+      "coverage": 0.75,
+      "action": "RETRIEVE",
+      "confidence": 0.7788333296775818
+     },
+     {
+      "steps": 11,
+      "coverage": 0.8,
+      "action": "RETRIEVE",
+      "confidence": 0.4711783230304718
+     },
+     {
+      "steps": 11,
+      "coverage": 0.85,
+      "action": "COMPUTE",
+      "confidence": 0.796087920665741
+     },
+     {
+      "steps": 11,
+      "coverage": 0.9,
+      "action": "COMPUTE",
+      "confidence": 0.8449984192848206
+     },
+     {
+      "steps": 11,
+      "coverage": 0.95,
+      "action": "COMPUTE",
+      "confidence": 0.844855785369873
+     },
+     {
+      "steps": 11,
+      "coverage": 1.0,
+      "action": "COMPUTE",
+      "confidence": 0.8489370942115784
+     },
+     {
+      "steps": 12,
+      "coverage": 0.0,
+      "action": "RETRIEVE",
+      "confidence": 0.9746381044387817
+     },
+     {
+      "steps": 12,
+      "coverage": 0.05,
+      "action": "RETRIEVE",
+      "confidence": 0.9762625098228455
+     },
+     {
+      "steps": 12,
+      "coverage": 0.1,
+      "action": "RETRIEVE",
+      "confidence": 0.9762625098228455
+     },
+     {
+      "steps": 12,
+      "coverage": 0.15,
+      "action": "RETRIEVE",
+      "confidence": 0.9762625098228455
+     },
+     {
+      "steps": 12,
+      "coverage": 0.2,
+      "action": "RETRIEVE",
+      "confidence": 0.9762625098228455
+     },
+     {
+      "steps": 12,
+      "coverage": 0.25,
+      "action": "RETRIEVE",
+      "confidence": 0.9762625098228455
+     },
+     {
+      "steps": 12,
+      "coverage": 0.3,
+      "action": "RETRIEVE",
+      "confidence": 0.9762625098228455
+     },
+     {
+      "steps": 12,
+      "coverage": 0.35,
+      "action": "RETRIEVE",
+      "confidence": 0.9768515229225159
+     },
+     {
+      "steps": 12,
+      "coverage": 0.4,
+      "action": "RETRIEVE",
+      "confidence": 0.9801851511001587
+     },
+     {
+      "steps": 12,
+      "coverage": 0.45,
+      "action": "RETRIEVE",
+      "confidence": 0.9824991226196289
+     },
+     {
+      "steps": 12,
+      "coverage": 0.5,
+      "action": "RETRIEVE",
+      "confidence": 0.9824991226196289
+     },
+     {
+      "steps": 12,
+      "coverage": 0.55,
+      "action": "RETRIEVE",
+      "confidence": 0.9824991226196289
+     },
+     {
+      "steps": 12,
+      "coverage": 0.6,
+      "action": "RETRIEVE",
+      "confidence": 0.9823378324508667
+     },
+     {
+      "steps": 12,
+      "coverage": 0.65,
+      "action": "RETRIEVE",
+      "confidence": 0.9816712737083435
+     },
+     {
+      "steps": 12,
+      "coverage": 0.7,
+      "action": "RETRIEVE",
+      "confidence": 0.9565461277961731
+     },
+     {
+      "steps": 12,
+      "coverage": 0.75,
+      "action": "RETRIEVE",
+      "confidence": 0.747286319732666
+     },
+     {
+      "steps": 12,
+      "coverage": 0.8,
+      "action": "RETRIEVE",
+      "confidence": 0.4279784560203552
+     },
+     {
+      "steps": 12,
+      "coverage": 0.85,
+      "action": "COMPUTE",
+      "confidence": 0.8101890087127686
+     },
+     {
+      "steps": 12,
+      "coverage": 0.9,
+      "action": "COMPUTE",
+      "confidence": 0.845814049243927
+     },
+     {
+      "steps": 12,
+      "coverage": 0.95,
+      "action": "COMPUTE",
+      "confidence": 0.840263843536377
+     },
+     {
+      "steps": 12,
+      "coverage": 1.0,
+      "action": "COMPUTE",
+      "confidence": 0.8468745946884155
+     }
+    ]
+   },
+   {
+    "name": "Ambiguous causal question, not yet branched",
+    "base": {
+     "question_complexity": 2.5,
+     "numeric_question": 0.0,
+     "ambiguity_signal": 0.75,
+     "has_computed": 0.0,
+     "has_branched": 0.0
+    },
+    "x": [
+     0.0,
+     0.05,
+     0.1,
+     0.15,
+     0.2,
+     0.25,
+     0.3,
+     0.35,
+     0.4,
+     0.45,
+     0.5,
+     0.55,
+     0.6,
+     0.65,
+     0.7,
+     0.75,
+     0.8,
+     0.85,
+     0.9,
+     0.95,
+     1.0
+    ],
+    "y": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ],
+    "cells": [
+     {
+      "steps": 0,
+      "coverage": 0.0,
+      "action": "BRANCH",
+      "confidence": 0.9924928545951843
+     },
+     {
+      "steps": 0,
+      "coverage": 0.05,
+      "action": "BRANCH",
+      "confidence": 0.9921229481697083
+     },
+     {
+      "steps": 0,
+      "coverage": 0.1,
+      "action": "BRANCH",
+      "confidence": 0.9921229481697083
+     },
+     {
+      "steps": 0,
+      "coverage": 0.15,
+      "action": "BRANCH",
+      "confidence": 0.9921229481697083
+     },
+     {
+      "steps": 0,
+      "coverage": 0.2,
+      "action": "BRANCH",
+      "confidence": 0.9921229481697083
+     },
+     {
+      "steps": 0,
+      "coverage": 0.25,
+      "action": "BRANCH",
+      "confidence": 0.9921229481697083
+     },
+     {
+      "steps": 0,
+      "coverage": 0.3,
+      "action": "BRANCH",
+      "confidence": 0.9921229481697083
+     },
+     {
+      "steps": 0,
+      "coverage": 0.35,
+      "action": "BRANCH",
+      "confidence": 0.9921229481697083
+     },
+     {
+      "steps": 0,
+      "coverage": 0.4,
+      "action": "BRANCH",
+      "confidence": 0.9921229481697083
+     },
+     {
+      "steps": 0,
+      "coverage": 0.45,
+      "action": "BRANCH",
+      "confidence": 0.9912891387939453
+     },
+     {
+      "steps": 0,
+      "coverage": 0.5,
+      "action": "BRANCH",
+      "confidence": 0.9912891387939453
+     },
+     {
+      "steps": 0,
+      "coverage": 0.55,
+      "action": "BRANCH",
+      "confidence": 0.9912891387939453
+     },
+     {
+      "steps": 0,
+      "coverage": 0.6,
+      "action": "BRANCH",
+      "confidence": 0.991285502910614
+     },
+     {
+      "steps": 0,
+      "coverage": 0.65,
+      "action": "BRANCH",
+      "confidence": 0.9912426471710205
+     },
+     {
+      "steps": 0,
+      "coverage": 0.7,
+      "action": "BRANCH",
+      "confidence": 0.9901710152626038
+     },
+     {
+      "steps": 0,
+      "coverage": 0.75,
+      "action": "BRANCH",
+      "confidence": 0.989989161491394
+     },
+     {
+      "steps": 0,
+      "coverage": 0.8,
+      "action": "BRANCH",
+      "confidence": 0.9803650379180908
+     },
+     {
+      "steps": 0,
+      "coverage": 0.85,
+      "action": "BRANCH",
+      "confidence": 0.9236792325973511
+     },
+     {
+      "steps": 0,
+      "coverage": 0.9,
+      "action": "BRANCH",
+      "confidence": 0.8781124949455261
+     },
+     {
+      "steps": 0,
+      "coverage": 0.95,
+      "action": "BRANCH",
+      "confidence": 0.8656415939331055
+     },
+     {
+      "steps": 0,
+      "coverage": 1.0,
+      "action": "BRANCH",
+      "confidence": 0.8548519015312195
+     },
+     {
+      "steps": 1,
+      "coverage": 0.0,
+      "action": "BRANCH",
+      "confidence": 0.9669231176376343
+     },
+     {
+      "steps": 1,
+      "coverage": 0.05,
+      "action": "BRANCH",
+      "confidence": 0.9653778076171875
+     },
+     {
+      "steps": 1,
+      "coverage": 0.1,
+      "action": "BRANCH",
+      "confidence": 0.9653778076171875
+     },
+     {
+      "steps": 1,
+      "coverage": 0.15,
+      "action": "BRANCH",
+      "confidence": 0.9653778076171875
+     },
+     {
+      "steps": 1,
+      "coverage": 0.2,
+      "action": "BRANCH",
+      "confidence": 0.9653778076171875
+     },
+     {
+      "steps": 1,
+      "coverage": 0.25,
+      "action": "BRANCH",
+      "confidence": 0.9653778076171875
+     },
+     {
+      "steps": 1,
+      "coverage": 0.3,
+      "action": "BRANCH",
+      "confidence": 0.9653778076171875
+     },
+     {
+      "steps": 1,
+      "coverage": 0.35,
+      "action": "BRANCH",
+      "confidence": 0.9653778076171875
+     },
+     {
+      "steps": 1,
+      "coverage": 0.4,
+      "action": "BRANCH",
+      "confidence": 0.9611726999282837
+     },
+     {
+      "steps": 1,
+      "coverage": 0.45,
+      "action": "BRANCH",
+      "confidence": 0.95720374584198
+     },
+     {
+      "steps": 1,
+      "coverage": 0.5,
+      "action": "BRANCH",
+      "confidence": 0.95720374584198
+     },
+     {
+      "steps": 1,
+      "coverage": 0.55,
+      "action": "BRANCH",
+      "confidence": 0.95720374584198
+     },
+     {
+      "steps": 1,
+      "coverage": 0.6,
+      "action": "BRANCH",
+      "confidence": 0.9571991562843323
+     },
+     {
+      "steps": 1,
+      "coverage": 0.65,
+      "action": "BRANCH",
+      "confidence": 0.9571460485458374
+     },
+     {
+      "steps": 1,
+      "coverage": 0.7,
+      "action": "BRANCH",
+      "confidence": 0.9569950699806213
+     },
+     {
+      "steps": 1,
+      "coverage": 0.75,
+      "action": "BRANCH",
+      "confidence": 0.9596222639083862
+     },
+     {
+      "steps": 1,
+      "coverage": 0.8,
+      "action": "BRANCH",
+      "confidence": 0.9423757791519165
+     },
+     {
+      "steps": 1,
+      "coverage": 0.85,
+      "action": "BRANCH",
+      "confidence": 0.8492370247840881
+     },
+     {
+      "steps": 1,
+      "coverage": 0.9,
+      "action": "BRANCH",
+      "confidence": 0.7432092428207397
+     },
+     {
+      "steps": 1,
+      "coverage": 0.95,
+      "action": "BRANCH",
+      "confidence": 0.7205715179443359
+     },
+     {
+      "steps": 1,
+      "coverage": 1.0,
+      "action": "BRANCH",
+      "confidence": 0.7017560601234436
+     },
+     {
+      "steps": 2,
+      "coverage": 0.0,
+      "action": "BRANCH",
+      "confidence": 0.9525373578071594
+     },
+     {
+      "steps": 2,
+      "coverage": 0.05,
+      "action": "BRANCH",
+      "confidence": 0.9503821730613708
+     },
+     {
+      "steps": 2,
+      "coverage": 0.1,
+      "action": "BRANCH",
+      "confidence": 0.9503821730613708
+     },
+     {
+      "steps": 2,
+      "coverage": 0.15,
+      "action": "BRANCH",
+      "confidence": 0.9503821730613708
+     },
+     {
+      "steps": 2,
+      "coverage": 0.2,
+      "action": "BRANCH",
+      "confidence": 0.9503821730613708
+     },
+     {
+      "steps": 2,
+      "coverage": 0.25,
+      "action": "BRANCH",
+      "confidence": 0.9503821730613708
+     },
+     {
+      "steps": 2,
+      "coverage": 0.3,
+      "action": "BRANCH",
+      "confidence": 0.9503821730613708
+     },
+     {
+      "steps": 2,
+      "coverage": 0.35,
+      "action": "BRANCH",
+      "confidence": 0.9503821730613708
+     },
+     {
+      "steps": 2,
+      "coverage": 0.4,
+      "action": "BRANCH",
+      "confidence": 0.9444604516029358
+     },
+     {
+      "steps": 2,
+      "coverage": 0.45,
+      "action": "BRANCH",
+      "confidence": 0.9388916492462158
+     },
+     {
+      "steps": 2,
+      "coverage": 0.5,
+      "action": "BRANCH",
+      "confidence": 0.9388916492462158
+     },
+     {
+      "steps": 2,
+      "coverage": 0.55,
+      "action": "BRANCH",
+      "confidence": 0.9388916492462158
+     },
+     {
+      "steps": 2,
+      "coverage": 0.6,
+      "action": "BRANCH",
+      "confidence": 0.9388821721076965
+     },
+     {
+      "steps": 2,
+      "coverage": 0.65,
+      "action": "BRANCH",
+      "confidence": 0.9433589577674866
+     },
+     {
+      "steps": 2,
+      "coverage": 0.7,
+      "action": "BRANCH",
+      "confidence": 0.9450222253799438
+     },
+     {
+      "steps": 2,
+      "coverage": 0.75,
+      "action": "BRANCH",
+      "confidence": 0.9489079117774963
+     },
+     {
+      "steps": 2,
+      "coverage": 0.8,
+      "action": "BRANCH",
+      "confidence": 0.9448580145835876
+     },
+     {
+      "steps": 2,
+      "coverage": 0.85,
+      "action": "BRANCH",
+      "confidence": 0.9227685928344727
+     },
+     {
+      "steps": 2,
+      "coverage": 0.9,
+      "action": "BRANCH",
+      "confidence": 0.8863363265991211
+     },
+     {
+      "steps": 2,
+      "coverage": 0.95,
+      "action": "BRANCH",
+      "confidence": 0.8797364234924316
+     },
+     {
+      "steps": 2,
+      "coverage": 1.0,
+      "action": "BRANCH",
+      "confidence": 0.8636633157730103
+     },
+     {
+      "steps": 3,
+      "coverage": 0.0,
+      "action": "BRANCH",
+      "confidence": 0.9155325293540955
+     },
+     {
+      "steps": 3,
+      "coverage": 0.05,
+      "action": "BRANCH",
+      "confidence": 0.9118578433990479
+     },
+     {
+      "steps": 3,
+      "coverage": 0.1,
+      "action": "BRANCH",
+      "confidence": 0.9118578433990479
+     },
+     {
+      "steps": 3,
+      "coverage": 0.15,
+      "action": "BRANCH",
+      "confidence": 0.9118578433990479
+     },
+     {
+      "steps": 3,
+      "coverage": 0.2,
+      "action": "BRANCH",
+      "confidence": 0.9118578433990479
+     },
+     {
+      "steps": 3,
+      "coverage": 0.25,
+      "action": "BRANCH",
+      "confidence": 0.9118578433990479
+     },
+     {
+      "steps": 3,
+      "coverage": 0.3,
+      "action": "BRANCH",
+      "confidence": 0.9118578433990479
+     },
+     {
+      "steps": 3,
+      "coverage": 0.35,
+      "action": "BRANCH",
+      "confidence": 0.9118578433990479
+     },
+     {
+      "steps": 3,
+      "coverage": 0.4,
+      "action": "BRANCH",
+      "confidence": 0.9018133282661438
+     },
+     {
+      "steps": 3,
+      "coverage": 0.45,
+      "action": "BRANCH",
+      "confidence": 0.8924553990364075
+     },
+     {
+      "steps": 3,
+      "coverage": 0.5,
+      "action": "BRANCH",
+      "confidence": 0.8924553990364075
+     },
+     {
+      "steps": 3,
+      "coverage": 0.55,
+      "action": "BRANCH",
+      "confidence": 0.8924553990364075
+     },
+     {
+      "steps": 3,
+      "coverage": 0.6,
+      "action": "BRANCH",
+      "confidence": 0.9016895294189453
+     },
+     {
+      "steps": 3,
+      "coverage": 0.65,
+      "action": "BRANCH",
+      "confidence": 0.9086397886276245
+     },
+     {
+      "steps": 3,
+      "coverage": 0.7,
+      "action": "BRANCH",
+      "confidence": 0.9116175174713135
+     },
+     {
+      "steps": 3,
+      "coverage": 0.75,
+      "action": "BRANCH",
+      "confidence": 0.9180298447608948
+     },
+     {
+      "steps": 3,
+      "coverage": 0.8,
+      "action": "BRANCH",
+      "confidence": 0.9129014015197754
+     },
+     {
+      "steps": 3,
+      "coverage": 0.85,
+      "action": "BRANCH",
+      "confidence": 0.8846210837364197
+     },
+     {
+      "steps": 3,
+      "coverage": 0.9,
+      "action": "BRANCH",
+      "confidence": 0.8352664709091187
+     },
+     {
+      "steps": 3,
+      "coverage": 0.95,
+      "action": "BRANCH",
+      "confidence": 0.8274456858634949
+     },
+     {
+      "steps": 3,
+      "coverage": 1.0,
+      "action": "BRANCH",
+      "confidence": 0.8059258460998535
+     },
+     {
+      "steps": 4,
+      "coverage": 0.0,
+      "action": "BRANCH",
+      "confidence": 0.9205743670463562
+     },
+     {
+      "steps": 4,
+      "coverage": 0.05,
+      "action": "BRANCH",
+      "confidence": 0.9171028733253479
+     },
+     {
+      "steps": 4,
+      "coverage": 0.1,
+      "action": "BRANCH",
+      "confidence": 0.9171028733253479
+     },
+     {
+      "steps": 4,
+      "coverage": 0.15,
+      "action": "BRANCH",
+      "confidence": 0.9171028733253479
+     },
+     {
+      "steps": 4,
+      "coverage": 0.2,
+      "action": "BRANCH",
+      "confidence": 0.9171028733253479
+     },
+     {
+      "steps": 4,
+      "coverage": 0.25,
+      "action": "BRANCH",
+      "confidence": 0.9171028733253479
+     },
+     {
+      "steps": 4,
+      "coverage": 0.3,
+      "action": "BRANCH",
+      "confidence": 0.9171028733253479
+     },
+     {
+      "steps": 4,
+      "coverage": 0.35,
+      "action": "BRANCH",
+      "confidence": 0.9171028733253479
+     },
+     {
+      "steps": 4,
+      "coverage": 0.4,
+      "action": "BRANCH",
+      "confidence": 0.9075954556465149
+     },
+     {
+      "steps": 4,
+      "coverage": 0.45,
+      "action": "BRANCH",
+      "confidence": 0.8987267017364502
+     },
+     {
+      "steps": 4,
+      "coverage": 0.5,
+      "action": "BRANCH",
+      "confidence": 0.8987267017364502
+     },
+     {
+      "steps": 4,
+      "coverage": 0.55,
+      "action": "BRANCH",
+      "confidence": 0.8987267017364502
+     },
+     {
+      "steps": 4,
+      "coverage": 0.6,
+      "action": "BRANCH",
+      "confidence": 0.9074768424034119
+     },
+     {
+      "steps": 4,
+      "coverage": 0.65,
+      "action": "BRANCH",
+      "confidence": 0.9140414595603943
+     },
+     {
+      "steps": 4,
+      "coverage": 0.7,
+      "action": "BRANCH",
+      "confidence": 0.9163177609443665
+     },
+     {
+      "steps": 4,
+      "coverage": 0.75,
+      "action": "BRANCH",
+      "confidence": 0.922319233417511
+     },
+     {
+      "steps": 4,
+      "coverage": 0.8,
+      "action": "BRANCH",
+      "confidence": 0.9165722131729126
+     },
+     {
+      "steps": 4,
+      "coverage": 0.85,
+      "action": "BRANCH",
+      "confidence": 0.8855057954788208
+     },
+     {
+      "steps": 4,
+      "coverage": 0.9,
+      "action": "BRANCH",
+      "confidence": 0.8349984884262085
+     },
+     {
+      "steps": 4,
+      "coverage": 0.95,
+      "action": "BRANCH",
+      "confidence": 0.8264330625534058
+     },
+     {
+      "steps": 4,
+      "coverage": 1.0,
+      "action": "BRANCH",
+      "confidence": 0.8046348690986633
+     },
+     {
+      "steps": 5,
+      "coverage": 0.0,
+      "action": "BRANCH",
+      "confidence": 0.9205498695373535
+     },
+     {
+      "steps": 5,
+      "coverage": 0.05,
+      "action": "BRANCH",
+      "confidence": 0.9170666933059692
+     },
+     {
+      "steps": 5,
+      "coverage": 0.1,
+      "action": "BRANCH",
+      "confidence": 0.9170666933059692
+     },
+     {
+      "steps": 5,
+      "coverage": 0.15,
+      "action": "BRANCH",
+      "confidence": 0.9170666933059692
+     },
+     {
+      "steps": 5,
+      "coverage": 0.2,
+      "action": "BRANCH",
+      "confidence": 0.9170666933059692
+     },
+     {
+      "steps": 5,
+      "coverage": 0.25,
+      "action": "BRANCH",
+      "confidence": 0.9170666933059692
+     },
+     {
+      "steps": 5,
+      "coverage": 0.3,
+      "action": "BRANCH",
+      "confidence": 0.9170666933059692
+     },
+     {
+      "steps": 5,
+      "coverage": 0.35,
+      "action": "BRANCH",
+      "confidence": 0.9170666933059692
+     },
+     {
+      "steps": 5,
+      "coverage": 0.4,
+      "action": "BRANCH",
+      "confidence": 0.9075555801391602
+     },
+     {
+      "steps": 5,
+      "coverage": 0.45,
+      "action": "BRANCH",
+      "confidence": 0.898683488368988
+     },
+     {
+      "steps": 5,
+      "coverage": 0.5,
+      "action": "BRANCH",
+      "confidence": 0.898683488368988
+     },
+     {
+      "steps": 5,
+      "coverage": 0.55,
+      "action": "BRANCH",
+      "confidence": 0.898683488368988
+     },
+     {
+      "steps": 5,
+      "coverage": 0.6,
+      "action": "BRANCH",
+      "confidence": 0.9074360132217407
+     },
+     {
+      "steps": 5,
+      "coverage": 0.65,
+      "action": "BRANCH",
+      "confidence": 0.9139934182167053
+     },
+     {
+      "steps": 5,
+      "coverage": 0.7,
+      "action": "BRANCH",
+      "confidence": 0.9157993793487549
+     },
+     {
+      "steps": 5,
+      "coverage": 0.75,
+      "action": "BRANCH",
+      "confidence": 0.9214954376220703
+     },
+     {
+      "steps": 5,
+      "coverage": 0.8,
+      "action": "BRANCH",
+      "confidence": 0.9143792986869812
+     },
+     {
+      "steps": 5,
+      "coverage": 0.85,
+      "action": "BRANCH",
+      "confidence": 0.8853988647460938
+     },
+     {
+      "steps": 5,
+      "coverage": 0.9,
+      "action": "BRANCH",
+      "confidence": 0.8362101912498474
+     },
+     {
+      "steps": 5,
+      "coverage": 0.95,
+      "action": "BRANCH",
+      "confidence": 0.8267071843147278
+     },
+     {
+      "steps": 5,
+      "coverage": 1.0,
+      "action": "BRANCH",
+      "confidence": 0.8046817779541016
+     },
+     {
+      "steps": 6,
+      "coverage": 0.0,
+      "action": "BRANCH",
+      "confidence": 0.9205498695373535
+     },
+     {
+      "steps": 6,
+      "coverage": 0.05,
+      "action": "BRANCH",
+      "confidence": 0.9170666933059692
+     },
+     {
+      "steps": 6,
+      "coverage": 0.1,
+      "action": "BRANCH",
+      "confidence": 0.9170666933059692
+     },
+     {
+      "steps": 6,
+      "coverage": 0.15,
+      "action": "BRANCH",
+      "confidence": 0.9170666933059692
+     },
+     {
+      "steps": 6,
+      "coverage": 0.2,
+      "action": "BRANCH",
+      "confidence": 0.9170666933059692
+     },
+     {
+      "steps": 6,
+      "coverage": 0.25,
+      "action": "BRANCH",
+      "confidence": 0.9170666933059692
+     },
+     {
+      "steps": 6,
+      "coverage": 0.3,
+      "action": "BRANCH",
+      "confidence": 0.9170666933059692
+     },
+     {
+      "steps": 6,
+      "coverage": 0.35,
+      "action": "BRANCH",
+      "confidence": 0.9170666933059692
+     },
+     {
+      "steps": 6,
+      "coverage": 0.4,
+      "action": "BRANCH",
+      "confidence": 0.9075555801391602
+     },
+     {
+      "steps": 6,
+      "coverage": 0.45,
+      "action": "BRANCH",
+      "confidence": 0.898683488368988
+     },
+     {
+      "steps": 6,
+      "coverage": 0.5,
+      "action": "BRANCH",
+      "confidence": 0.898683488368988
+     },
+     {
+      "steps": 6,
+      "coverage": 0.55,
+      "action": "BRANCH",
+      "confidence": 0.898683488368988
+     },
+     {
+      "steps": 6,
+      "coverage": 0.6,
+      "action": "BRANCH",
+      "confidence": 0.9074360132217407
+     },
+     {
+      "steps": 6,
+      "coverage": 0.65,
+      "action": "BRANCH",
+      "confidence": 0.9139934182167053
+     },
+     {
+      "steps": 6,
+      "coverage": 0.7,
+      "action": "BRANCH",
+      "confidence": 0.9157993793487549
+     },
+     {
+      "steps": 6,
+      "coverage": 0.75,
+      "action": "BRANCH",
+      "confidence": 0.9214954376220703
+     },
+     {
+      "steps": 6,
+      "coverage": 0.8,
+      "action": "BRANCH",
+      "confidence": 0.9143792986869812
+     },
+     {
+      "steps": 6,
+      "coverage": 0.85,
+      "action": "BRANCH",
+      "confidence": 0.8853988647460938
+     },
+     {
+      "steps": 6,
+      "coverage": 0.9,
+      "action": "BRANCH",
+      "confidence": 0.8362101912498474
+     },
+     {
+      "steps": 6,
+      "coverage": 0.95,
+      "action": "BRANCH",
+      "confidence": 0.8267071843147278
+     },
+     {
+      "steps": 6,
+      "coverage": 1.0,
+      "action": "BRANCH",
+      "confidence": 0.8046817779541016
+     },
+     {
+      "steps": 7,
+      "coverage": 0.0,
+      "action": "BRANCH",
+      "confidence": 0.9113969802856445
+     },
+     {
+      "steps": 7,
+      "coverage": 0.05,
+      "action": "BRANCH",
+      "confidence": 0.9074491858482361
+     },
+     {
+      "steps": 7,
+      "coverage": 0.1,
+      "action": "BRANCH",
+      "confidence": 0.9074491858482361
+     },
+     {
+      "steps": 7,
+      "coverage": 0.15,
+      "action": "BRANCH",
+      "confidence": 0.9074491858482361
+     },
+     {
+      "steps": 7,
+      "coverage": 0.2,
+      "action": "BRANCH",
+      "confidence": 0.9074491858482361
+     },
+     {
+      "steps": 7,
+      "coverage": 0.25,
+      "action": "BRANCH",
+      "confidence": 0.9074491858482361
+     },
+     {
+      "steps": 7,
+      "coverage": 0.3,
+      "action": "BRANCH",
+      "confidence": 0.9074491858482361
+     },
+     {
+      "steps": 7,
+      "coverage": 0.35,
+      "action": "BRANCH",
+      "confidence": 0.9074491858482361
+     },
+     {
+      "steps": 7,
+      "coverage": 0.4,
+      "action": "BRANCH",
+      "confidence": 0.8969588875770569
+     },
+     {
+      "steps": 7,
+      "coverage": 0.45,
+      "action": "BRANCH",
+      "confidence": 0.8871961236000061
+     },
+     {
+      "steps": 7,
+      "coverage": 0.5,
+      "action": "BRANCH",
+      "confidence": 0.8871961236000061
+     },
+     {
+      "steps": 7,
+      "coverage": 0.55,
+      "action": "BRANCH",
+      "confidence": 0.8871961236000061
+     },
+     {
+      "steps": 7,
+      "coverage": 0.6,
+      "action": "BRANCH",
+      "confidence": 0.8968281149864197
+     },
+     {
+      "steps": 7,
+      "coverage": 0.65,
+      "action": "BRANCH",
+      "confidence": 0.9040682315826416
+     },
+     {
+      "steps": 7,
+      "coverage": 0.7,
+      "action": "BRANCH",
+      "confidence": 0.9031012058258057
+     },
+     {
+      "steps": 7,
+      "coverage": 0.75,
+      "action": "BRANCH",
+      "confidence": 0.9082352519035339
+     },
+     {
+      "steps": 7,
+      "coverage": 0.8,
+      "action": "BRANCH",
+      "confidence": 0.8918840885162354
+     },
+     {
+      "steps": 7,
+      "coverage": 0.85,
+      "action": "BRANCH",
+      "confidence": 0.8249408602714539
+     },
+     {
+      "steps": 7,
+      "coverage": 0.9,
+      "action": "BRANCH",
+      "confidence": 0.7363741397857666
+     },
+     {
+      "steps": 7,
+      "coverage": 0.95,
+      "action": "BRANCH",
+      "confidence": 0.7178792357444763
+     },
+     {
+      "steps": 7,
+      "coverage": 1.0,
+      "action": "BRANCH",
+      "confidence": 0.6858299374580383
+     },
+     {
+      "steps": 8,
+      "coverage": 0.0,
+      "action": "BRANCH",
+      "confidence": 0.9113770723342896
+     },
+     {
+      "steps": 8,
+      "coverage": 0.05,
+      "action": "BRANCH",
+      "confidence": 0.9074429869651794
+     },
+     {
+      "steps": 8,
+      "coverage": 0.1,
+      "action": "BRANCH",
+      "confidence": 0.9074429869651794
+     },
+     {
+      "steps": 8,
+      "coverage": 0.15,
+      "action": "BRANCH",
+      "confidence": 0.9074429869651794
+     },
+     {
+      "steps": 8,
+      "coverage": 0.2,
+      "action": "BRANCH",
+      "confidence": 0.9074429869651794
+     },
+     {
+      "steps": 8,
+      "coverage": 0.25,
+      "action": "BRANCH",
+      "confidence": 0.9074429869651794
+     },
+     {
+      "steps": 8,
+      "coverage": 0.3,
+      "action": "BRANCH",
+      "confidence": 0.9074429869651794
+     },
+     {
+      "steps": 8,
+      "coverage": 0.35,
+      "action": "BRANCH",
+      "confidence": 0.9074429869651794
+     },
+     {
+      "steps": 8,
+      "coverage": 0.4,
+      "action": "BRANCH",
+      "confidence": 0.8969521522521973
+     },
+     {
+      "steps": 8,
+      "coverage": 0.45,
+      "action": "BRANCH",
+      "confidence": 0.8871887922286987
+     },
+     {
+      "steps": 8,
+      "coverage": 0.5,
+      "action": "BRANCH",
+      "confidence": 0.8871887922286987
+     },
+     {
+      "steps": 8,
+      "coverage": 0.55,
+      "action": "BRANCH",
+      "confidence": 0.8871887922286987
+     },
+     {
+      "steps": 8,
+      "coverage": 0.6,
+      "action": "BRANCH",
+      "confidence": 0.8968207240104675
+     },
+     {
+      "steps": 8,
+      "coverage": 0.65,
+      "action": "BRANCH",
+      "confidence": 0.9040554761886597
+     },
+     {
+      "steps": 8,
+      "coverage": 0.7,
+      "action": "BRANCH",
+      "confidence": 0.9030866026878357
+     },
+     {
+      "steps": 8,
+      "coverage": 0.75,
+      "action": "BRANCH",
+      "confidence": 0.9081692099571228
+     },
+     {
+      "steps": 8,
+      "coverage": 0.8,
+      "action": "BRANCH",
+      "confidence": 0.8918225765228271
+     },
+     {
+      "steps": 8,
+      "coverage": 0.85,
+      "action": "BRANCH",
+      "confidence": 0.8248867988586426
+     },
+     {
+      "steps": 8,
+      "coverage": 0.9,
+      "action": "BRANCH",
+      "confidence": 0.7363741397857666
+     },
+     {
+      "steps": 8,
+      "coverage": 0.95,
+      "action": "BRANCH",
+      "confidence": 0.7174637913703918
+     },
+     {
+      "steps": 8,
+      "coverage": 1.0,
+      "action": "BRANCH",
+      "confidence": 0.6858084797859192
+     },
+     {
+      "steps": 9,
+      "coverage": 0.0,
+      "action": "BRANCH",
+      "confidence": 0.9112997651100159
+     },
+     {
+      "steps": 9,
+      "coverage": 0.05,
+      "action": "BRANCH",
+      "confidence": 0.9074181318283081
+     },
+     {
+      "steps": 9,
+      "coverage": 0.1,
+      "action": "BRANCH",
+      "confidence": 0.9074181318283081
+     },
+     {
+      "steps": 9,
+      "coverage": 0.15,
+      "action": "BRANCH",
+      "confidence": 0.9074181318283081
+     },
+     {
+      "steps": 9,
+      "coverage": 0.2,
+      "action": "BRANCH",
+      "confidence": 0.9074181318283081
+     },
+     {
+      "steps": 9,
+      "coverage": 0.25,
+      "action": "BRANCH",
+      "confidence": 0.9074181318283081
+     },
+     {
+      "steps": 9,
+      "coverage": 0.3,
+      "action": "BRANCH",
+      "confidence": 0.9074181318283081
+     },
+     {
+      "steps": 9,
+      "coverage": 0.35,
+      "action": "BRANCH",
+      "confidence": 0.9074181318283081
+     },
+     {
+      "steps": 9,
+      "coverage": 0.4,
+      "action": "BRANCH",
+      "confidence": 0.8969248533248901
+     },
+     {
+      "steps": 9,
+      "coverage": 0.45,
+      "action": "BRANCH",
+      "confidence": 0.8871592879295349
+     },
+     {
+      "steps": 9,
+      "coverage": 0.5,
+      "action": "BRANCH",
+      "confidence": 0.8871592879295349
+     },
+     {
+      "steps": 9,
+      "coverage": 0.55,
+      "action": "BRANCH",
+      "confidence": 0.8871592879295349
+     },
+     {
+      "steps": 9,
+      "coverage": 0.6,
+      "action": "BRANCH",
+      "confidence": 0.8967933654785156
+     },
+     {
+      "steps": 9,
+      "coverage": 0.65,
+      "action": "BRANCH",
+      "confidence": 0.9040298461914062
+     },
+     {
+      "steps": 9,
+      "coverage": 0.7,
+      "action": "BRANCH",
+      "confidence": 0.9025653004646301
+     },
+     {
+      "steps": 9,
+      "coverage": 0.75,
+      "action": "BRANCH",
+      "confidence": 0.9074231386184692
+     },
+     {
+      "steps": 9,
+      "coverage": 0.8,
+      "action": "BRANCH",
+      "confidence": 0.8918225765228271
+     },
+     {
+      "steps": 9,
+      "coverage": 0.85,
+      "action": "BRANCH",
+      "confidence": 0.8248867988586426
+     },
+     {
+      "steps": 9,
+      "coverage": 0.9,
+      "action": "BRANCH",
+      "confidence": 0.7363741397857666
+     },
+     {
+      "steps": 9,
+      "coverage": 0.95,
+      "action": "BRANCH",
+      "confidence": 0.7174389958381653
+     },
+     {
+      "steps": 9,
+      "coverage": 1.0,
+      "action": "BRANCH",
+      "confidence": 0.6857783198356628
+     },
+     {
+      "steps": 10,
+      "coverage": 0.0,
+      "action": "BRANCH",
+      "confidence": 0.9091964960098267
+     },
+     {
+      "steps": 10,
+      "coverage": 0.05,
+      "action": "BRANCH",
+      "confidence": 0.9052348136901855
+     },
+     {
+      "steps": 10,
+      "coverage": 0.1,
+      "action": "BRANCH",
+      "confidence": 0.9052348136901855
+     },
+     {
+      "steps": 10,
+      "coverage": 0.15,
+      "action": "BRANCH",
+      "confidence": 0.9052348136901855
+     },
+     {
+      "steps": 10,
+      "coverage": 0.2,
+      "action": "BRANCH",
+      "confidence": 0.9052348136901855
+     },
+     {
+      "steps": 10,
+      "coverage": 0.25,
+      "action": "BRANCH",
+      "confidence": 0.9052348136901855
+     },
+     {
+      "steps": 10,
+      "coverage": 0.3,
+      "action": "BRANCH",
+      "confidence": 0.9052348136901855
+     },
+     {
+      "steps": 10,
+      "coverage": 0.35,
+      "action": "BRANCH",
+      "confidence": 0.9052348136901855
+     },
+     {
+      "steps": 10,
+      "coverage": 0.4,
+      "action": "BRANCH",
+      "confidence": 0.8945227265357971
+     },
+     {
+      "steps": 10,
+      "coverage": 0.45,
+      "action": "BRANCH",
+      "confidence": 0.8845588564872742
+     },
+     {
+      "steps": 10,
+      "coverage": 0.5,
+      "action": "BRANCH",
+      "confidence": 0.8845588564872742
+     },
+     {
+      "steps": 10,
+      "coverage": 0.55,
+      "action": "BRANCH",
+      "confidence": 0.8845588564872742
+     },
+     {
+      "steps": 10,
+      "coverage": 0.6,
+      "action": "BRANCH",
+      "confidence": 0.894385576248169
+     },
+     {
+      "steps": 10,
+      "coverage": 0.65,
+      "action": "BRANCH",
+      "confidence": 0.9017393589019775
+     },
+     {
+      "steps": 10,
+      "coverage": 0.7,
+      "action": "BRANCH",
+      "confidence": 0.9004544019699097
+     },
+     {
+      "steps": 10,
+      "coverage": 0.75,
+      "action": "BRANCH",
+      "confidence": 0.9056437611579895
+     },
+     {
+      "steps": 10,
+      "coverage": 0.8,
+      "action": "BRANCH",
+      "confidence": 0.889357328414917
+     },
+     {
+      "steps": 10,
+      "coverage": 0.85,
+      "action": "BRANCH",
+      "confidence": 0.8106090426445007
+     },
+     {
+      "steps": 10,
+      "coverage": 0.9,
+      "action": "BRANCH",
+      "confidence": 0.7142486572265625
+     },
+     {
+      "steps": 10,
+      "coverage": 0.95,
+      "action": "BRANCH",
+      "confidence": 0.6932386159896851
+     },
+     {
+      "steps": 10,
+      "coverage": 1.0,
+      "action": "BRANCH",
+      "confidence": 0.6598817110061646
+     },
+     {
+      "steps": 11,
+      "coverage": 0.0,
+      "action": "BRANCH",
+      "confidence": 0.9091620445251465
+     },
+     {
+      "steps": 11,
+      "coverage": 0.05,
+      "action": "BRANCH",
+      "confidence": 0.9052348136901855
+     },
+     {
+      "steps": 11,
+      "coverage": 0.1,
+      "action": "BRANCH",
+      "confidence": 0.9052348136901855
+     },
+     {
+      "steps": 11,
+      "coverage": 0.15,
+      "action": "BRANCH",
+      "confidence": 0.9052348136901855
+     },
+     {
+      "steps": 11,
+      "coverage": 0.2,
+      "action": "BRANCH",
+      "confidence": 0.9052348136901855
+     },
+     {
+      "steps": 11,
+      "coverage": 0.25,
+      "action": "BRANCH",
+      "confidence": 0.9052348136901855
+     },
+     {
+      "steps": 11,
+      "coverage": 0.3,
+      "action": "BRANCH",
+      "confidence": 0.9052348136901855
+     },
+     {
+      "steps": 11,
+      "coverage": 0.35,
+      "action": "BRANCH",
+      "confidence": 0.9052348136901855
+     },
+     {
+      "steps": 11,
+      "coverage": 0.4,
+      "action": "BRANCH",
+      "confidence": 0.8945227265357971
+     },
+     {
+      "steps": 11,
+      "coverage": 0.45,
+      "action": "BRANCH",
+      "confidence": 0.8845588564872742
+     },
+     {
+      "steps": 11,
+      "coverage": 0.5,
+      "action": "BRANCH",
+      "confidence": 0.8845588564872742
+     },
+     {
+      "steps": 11,
+      "coverage": 0.55,
+      "action": "BRANCH",
+      "confidence": 0.8845588564872742
+     },
+     {
+      "steps": 11,
+      "coverage": 0.6,
+      "action": "BRANCH",
+      "confidence": 0.894385576248169
+     },
+     {
+      "steps": 11,
+      "coverage": 0.65,
+      "action": "BRANCH",
+      "confidence": 0.9017393589019775
+     },
+     {
+      "steps": 11,
+      "coverage": 0.7,
+      "action": "BRANCH",
+      "confidence": 0.9004544019699097
+     },
+     {
+      "steps": 11,
+      "coverage": 0.75,
+      "action": "BRANCH",
+      "confidence": 0.9056437611579895
+     },
+     {
+      "steps": 11,
+      "coverage": 0.8,
+      "action": "BRANCH",
+      "confidence": 0.889357328414917
+     },
+     {
+      "steps": 11,
+      "coverage": 0.85,
+      "action": "BRANCH",
+      "confidence": 0.8106090426445007
+     },
+     {
+      "steps": 11,
+      "coverage": 0.9,
+      "action": "BRANCH",
+      "confidence": 0.7142486572265625
+     },
+     {
+      "steps": 11,
+      "coverage": 0.95,
+      "action": "BRANCH",
+      "confidence": 0.6932386159896851
+     },
+     {
+      "steps": 11,
+      "coverage": 1.0,
+      "action": "BRANCH",
+      "confidence": 0.6598817110061646
+     },
+     {
+      "steps": 12,
+      "coverage": 0.0,
+      "action": "BRANCH",
+      "confidence": 0.9281913042068481
+     },
+     {
+      "steps": 12,
+      "coverage": 0.05,
+      "action": "BRANCH",
+      "confidence": 0.9250041246414185
+     },
+     {
+      "steps": 12,
+      "coverage": 0.1,
+      "action": "BRANCH",
+      "confidence": 0.9250041246414185
+     },
+     {
+      "steps": 12,
+      "coverage": 0.15,
+      "action": "BRANCH",
+      "confidence": 0.9250041246414185
+     },
+     {
+      "steps": 12,
+      "coverage": 0.2,
+      "action": "BRANCH",
+      "confidence": 0.9250041246414185
+     },
+     {
+      "steps": 12,
+      "coverage": 0.25,
+      "action": "BRANCH",
+      "confidence": 0.9250041246414185
+     },
+     {
+      "steps": 12,
+      "coverage": 0.3,
+      "action": "BRANCH",
+      "confidence": 0.9250041246414185
+     },
+     {
+      "steps": 12,
+      "coverage": 0.35,
+      "action": "BRANCH",
+      "confidence": 0.9250041246414185
+     },
+     {
+      "steps": 12,
+      "coverage": 0.4,
+      "action": "BRANCH",
+      "confidence": 0.9163202047348022
+     },
+     {
+      "steps": 12,
+      "coverage": 0.45,
+      "action": "BRANCH",
+      "confidence": 0.9082040786743164
+     },
+     {
+      "steps": 12,
+      "coverage": 0.5,
+      "action": "BRANCH",
+      "confidence": 0.9082040786743164
+     },
+     {
+      "steps": 12,
+      "coverage": 0.55,
+      "action": "BRANCH",
+      "confidence": 0.9082040786743164
+     },
+     {
+      "steps": 12,
+      "coverage": 0.6,
+      "action": "BRANCH",
+      "confidence": 0.9162042140960693
+     },
+     {
+      "steps": 12,
+      "coverage": 0.65,
+      "action": "BRANCH",
+      "confidence": 0.9221209287643433
+     },
+     {
+      "steps": 12,
+      "coverage": 0.7,
+      "action": "BRANCH",
+      "confidence": 0.9183595180511475
+     },
+     {
+      "steps": 12,
+      "coverage": 0.75,
+      "action": "BRANCH",
+      "confidence": 0.9210213422775269
+     },
+     {
+      "steps": 12,
+      "coverage": 0.8,
+      "action": "BRANCH",
+      "confidence": 0.9007004499435425
+     },
+     {
+      "steps": 12,
+      "coverage": 0.85,
+      "action": "BRANCH",
+      "confidence": 0.805147647857666
+     },
+     {
+      "steps": 12,
+      "coverage": 0.9,
+      "action": "BRANCH",
+      "confidence": 0.7052668929100037
+     },
+     {
+      "steps": 12,
+      "coverage": 0.95,
+      "action": "BRANCH",
+      "confidence": 0.6810495257377625
+     },
+     {
+      "steps": 12,
+      "coverage": 1.0,
+      "action": "BRANCH",
+      "confidence": 0.6475216746330261
+     }
+    ]
+   },
+   {
+    "name": "Simple factual lookup",
+    "base": {
+     "question_complexity": 1.0,
+     "numeric_question": 0.0,
+     "ambiguity_signal": 0.08,
+     "has_computed": 0.0,
+     "has_branched": 0.0
+    },
+    "x": [
+     0.0,
+     0.05,
+     0.1,
+     0.15,
+     0.2,
+     0.25,
+     0.3,
+     0.35,
+     0.4,
+     0.45,
+     0.5,
+     0.55,
+     0.6,
+     0.65,
+     0.7,
+     0.75,
+     0.8,
+     0.85,
+     0.9,
+     0.95,
+     1.0
+    ],
+    "y": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ],
+    "cells": [
+     {
+      "steps": 0,
+      "coverage": 0.0,
+      "action": "RETRIEVE",
+      "confidence": 0.999213457107544
+     },
+     {
+      "steps": 0,
+      "coverage": 0.05,
+      "action": "RETRIEVE",
+      "confidence": 0.9989789724349976
+     },
+     {
+      "steps": 0,
+      "coverage": 0.1,
+      "action": "RETRIEVE",
+      "confidence": 0.9989789724349976
+     },
+     {
+      "steps": 0,
+      "coverage": 0.15,
+      "action": "RETRIEVE",
+      "confidence": 0.9989789724349976
+     },
+     {
+      "steps": 0,
+      "coverage": 0.2,
+      "action": "RETRIEVE",
+      "confidence": 0.9989897608757019
+     },
+     {
+      "steps": 0,
+      "coverage": 0.25,
+      "action": "RETRIEVE",
+      "confidence": 0.9989897608757019
+     },
+     {
+      "steps": 0,
+      "coverage": 0.3,
+      "action": "RETRIEVE",
+      "confidence": 0.9989897608757019
+     },
+     {
+      "steps": 0,
+      "coverage": 0.35,
+      "action": "RETRIEVE",
+      "confidence": 0.9989897608757019
+     },
+     {
+      "steps": 0,
+      "coverage": 0.4,
+      "action": "RETRIEVE",
+      "confidence": 0.9989897608757019
+     },
+     {
+      "steps": 0,
+      "coverage": 0.45,
+      "action": "RETRIEVE",
+      "confidence": 0.9989898800849915
+     },
+     {
+      "steps": 0,
+      "coverage": 0.5,
+      "action": "RETRIEVE",
+      "confidence": 0.9989898800849915
+     },
+     {
+      "steps": 0,
+      "coverage": 0.55,
+      "action": "RETRIEVE",
+      "confidence": 0.9989898800849915
+     },
+     {
+      "steps": 0,
+      "coverage": 0.6,
+      "action": "RETRIEVE",
+      "confidence": 0.9989739656448364
+     },
+     {
+      "steps": 0,
+      "coverage": 0.65,
+      "action": "RETRIEVE",
+      "confidence": 0.998753547668457
+     },
+     {
+      "steps": 0,
+      "coverage": 0.7,
+      "action": "RETRIEVE",
+      "confidence": 0.8053982257843018
+     },
+     {
+      "steps": 0,
+      "coverage": 0.75,
+      "action": "STOP",
+      "confidence": 0.523050844669342
+     },
+     {
+      "steps": 0,
+      "coverage": 0.8,
+      "action": "STOP",
+      "confidence": 0.9154987335205078
+     },
+     {
+      "steps": 0,
+      "coverage": 0.85,
+      "action": "STOP",
+      "confidence": 0.9697046875953674
+     },
+     {
+      "steps": 0,
+      "coverage": 0.9,
+      "action": "STOP",
+      "confidence": 0.9936367273330688
+     },
+     {
+      "steps": 0,
+      "coverage": 0.95,
+      "action": "STOP",
+      "confidence": 0.997384250164032
+     },
+     {
+      "steps": 0,
+      "coverage": 1.0,
+      "action": "STOP",
+      "confidence": 0.9983792304992676
+     },
+     {
+      "steps": 1,
+      "coverage": 0.0,
+      "action": "RETRIEVE",
+      "confidence": 0.9986293315887451
+     },
+     {
+      "steps": 1,
+      "coverage": 0.05,
+      "action": "RETRIEVE",
+      "confidence": 0.9979313611984253
+     },
+     {
+      "steps": 1,
+      "coverage": 0.1,
+      "action": "RETRIEVE",
+      "confidence": 0.9979313611984253
+     },
+     {
+      "steps": 1,
+      "coverage": 0.15,
+      "action": "RETRIEVE",
+      "confidence": 0.9979313611984253
+     },
+     {
+      "steps": 1,
+      "coverage": 0.2,
+      "action": "RETRIEVE",
+      "confidence": 0.9979131817817688
+     },
+     {
+      "steps": 1,
+      "coverage": 0.25,
+      "action": "RETRIEVE",
+      "confidence": 0.9979131817817688
+     },
+     {
+      "steps": 1,
+      "coverage": 0.3,
+      "action": "RETRIEVE",
+      "confidence": 0.9979131817817688
+     },
+     {
+      "steps": 1,
+      "coverage": 0.35,
+      "action": "RETRIEVE",
+      "confidence": 0.9979375600814819
+     },
+     {
+      "steps": 1,
+      "coverage": 0.4,
+      "action": "RETRIEVE",
+      "confidence": 0.997919499874115
+     },
+     {
+      "steps": 1,
+      "coverage": 0.45,
+      "action": "RETRIEVE",
+      "confidence": 0.9979196190834045
+     },
+     {
+      "steps": 1,
+      "coverage": 0.5,
+      "action": "RETRIEVE",
+      "confidence": 0.9979196190834045
+     },
+     {
+      "steps": 1,
+      "coverage": 0.55,
+      "action": "RETRIEVE",
+      "confidence": 0.9979196190834045
+     },
+     {
+      "steps": 1,
+      "coverage": 0.6,
+      "action": "RETRIEVE",
+      "confidence": 0.9979009628295898
+     },
+     {
+      "steps": 1,
+      "coverage": 0.65,
+      "action": "RETRIEVE",
+      "confidence": 0.9976429343223572
+     },
+     {
+      "steps": 1,
+      "coverage": 0.7,
+      "action": "RETRIEVE",
+      "confidence": 0.5819253921508789
+     },
+     {
+      "steps": 1,
+      "coverage": 0.75,
+      "action": "STOP",
+      "confidence": 0.7653516530990601
+     },
+     {
+      "steps": 1,
+      "coverage": 0.8,
+      "action": "STOP",
+      "confidence": 0.9698655605316162
+     },
+     {
+      "steps": 1,
+      "coverage": 0.85,
+      "action": "STOP",
+      "confidence": 0.9874832630157471
+     },
+     {
+      "steps": 1,
+      "coverage": 0.9,
+      "action": "STOP",
+      "confidence": 0.9974876642227173
+     },
+     {
+      "steps": 1,
+      "coverage": 0.95,
+      "action": "STOP",
+      "confidence": 0.998963475227356
+     },
+     {
+      "steps": 1,
+      "coverage": 1.0,
+      "action": "STOP",
+      "confidence": 0.9993541836738586
+     },
+     {
+      "steps": 2,
+      "coverage": 0.0,
+      "action": "RETRIEVE",
+      "confidence": 0.9980185031890869
+     },
+     {
+      "steps": 2,
+      "coverage": 0.05,
+      "action": "RETRIEVE",
+      "confidence": 0.9975220561027527
+     },
+     {
+      "steps": 2,
+      "coverage": 0.1,
+      "action": "RETRIEVE",
+      "confidence": 0.9975220561027527
+     },
+     {
+      "steps": 2,
+      "coverage": 0.15,
+      "action": "RETRIEVE",
+      "confidence": 0.9975220561027527
+     },
+     {
+      "steps": 2,
+      "coverage": 0.2,
+      "action": "RETRIEVE",
+      "confidence": 0.9974410533905029
+     },
+     {
+      "steps": 2,
+      "coverage": 0.25,
+      "action": "RETRIEVE",
+      "confidence": 0.9974410533905029
+     },
+     {
+      "steps": 2,
+      "coverage": 0.3,
+      "action": "RETRIEVE",
+      "confidence": 0.9974410533905029
+     },
+     {
+      "steps": 2,
+      "coverage": 0.35,
+      "action": "RETRIEVE",
+      "confidence": 0.9974706172943115
+     },
+     {
+      "steps": 2,
+      "coverage": 0.4,
+      "action": "RETRIEVE",
+      "confidence": 0.997448205947876
+     },
+     {
+      "steps": 2,
+      "coverage": 0.45,
+      "action": "RETRIEVE",
+      "confidence": 0.9974483251571655
+     },
+     {
+      "steps": 2,
+      "coverage": 0.5,
+      "action": "RETRIEVE",
+      "confidence": 0.9974483251571655
+     },
+     {
+      "steps": 2,
+      "coverage": 0.55,
+      "action": "RETRIEVE",
+      "confidence": 0.9974483251571655
+     },
+     {
+      "steps": 2,
+      "coverage": 0.6,
+      "action": "RETRIEVE",
+      "confidence": 0.9973637461662292
+     },
+     {
+      "steps": 2,
+      "coverage": 0.65,
+      "action": "RETRIEVE",
+      "confidence": 0.9961937665939331
+     },
+     {
+      "steps": 2,
+      "coverage": 0.7,
+      "action": "RETRIEVE",
+      "confidence": 0.9381236433982849
+     },
+     {
+      "steps": 2,
+      "coverage": 0.75,
+      "action": "RETRIEVE",
+      "confidence": 0.736180305480957
+     },
+     {
+      "steps": 2,
+      "coverage": 0.8,
+      "action": "RETRIEVE",
+      "confidence": 0.47348785400390625
+     },
+     {
+      "steps": 2,
+      "coverage": 0.85,
+      "action": "STOP",
+      "confidence": 0.5068262815475464
+     },
+     {
+      "steps": 2,
+      "coverage": 0.9,
+      "action": "STOP",
+      "confidence": 0.7454186677932739
+     },
+     {
+      "steps": 2,
+      "coverage": 0.95,
+      "action": "STOP",
+      "confidence": 0.7823969125747681
+     },
+     {
+      "steps": 2,
+      "coverage": 1.0,
+      "action": "STOP",
+      "confidence": 0.7948717474937439
+     },
+     {
+      "steps": 3,
+      "coverage": 0.0,
+      "action": "RETRIEVE",
+      "confidence": 0.998039186000824
+     },
+     {
+      "steps": 3,
+      "coverage": 0.05,
+      "action": "RETRIEVE",
+      "confidence": 0.9975427389144897
+     },
+     {
+      "steps": 3,
+      "coverage": 0.1,
+      "action": "RETRIEVE",
+      "confidence": 0.9975427389144897
+     },
+     {
+      "steps": 3,
+      "coverage": 0.15,
+      "action": "RETRIEVE",
+      "confidence": 0.9975427389144897
+     },
+     {
+      "steps": 3,
+      "coverage": 0.2,
+      "action": "RETRIEVE",
+      "confidence": 0.9974648952484131
+     },
+     {
+      "steps": 3,
+      "coverage": 0.25,
+      "action": "RETRIEVE",
+      "confidence": 0.9974648952484131
+     },
+     {
+      "steps": 3,
+      "coverage": 0.3,
+      "action": "RETRIEVE",
+      "confidence": 0.9974648952484131
+     },
+     {
+      "steps": 3,
+      "coverage": 0.35,
+      "action": "RETRIEVE",
+      "confidence": 0.9974952936172485
+     },
+     {
+      "steps": 3,
+      "coverage": 0.4,
+      "action": "RETRIEVE",
+      "confidence": 0.9974737763404846
+     },
+     {
+      "steps": 3,
+      "coverage": 0.45,
+      "action": "RETRIEVE",
+      "confidence": 0.9974738955497742
+     },
+     {
+      "steps": 3,
+      "coverage": 0.5,
+      "action": "RETRIEVE",
+      "confidence": 0.9974738955497742
+     },
+     {
+      "steps": 3,
+      "coverage": 0.55,
+      "action": "RETRIEVE",
+      "confidence": 0.9974738955497742
+     },
+     {
+      "steps": 3,
+      "coverage": 0.6,
+      "action": "RETRIEVE",
+      "confidence": 0.9973893761634827
+     },
+     {
+      "steps": 3,
+      "coverage": 0.65,
+      "action": "RETRIEVE",
+      "confidence": 0.9962193369865417
+     },
+     {
+      "steps": 3,
+      "coverage": 0.7,
+      "action": "RETRIEVE",
+      "confidence": 0.9381484389305115
+     },
+     {
+      "steps": 3,
+      "coverage": 0.75,
+      "action": "RETRIEVE",
+      "confidence": 0.7362004518508911
+     },
+     {
+      "steps": 3,
+      "coverage": 0.8,
+      "action": "RETRIEVE",
+      "confidence": 0.47350847721099854
+     },
+     {
+      "steps": 3,
+      "coverage": 0.85,
+      "action": "STOP",
+      "confidence": 0.5068643689155579
+     },
+     {
+      "steps": 3,
+      "coverage": 0.9,
+      "action": "STOP",
+      "confidence": 0.7454730868339539
+     },
+     {
+      "steps": 3,
+      "coverage": 0.95,
+      "action": "STOP",
+      "confidence": 0.7824568748474121
+     },
+     {
+      "steps": 3,
+      "coverage": 1.0,
+      "action": "STOP",
+      "confidence": 0.7949323654174805
+     },
+     {
+      "steps": 4,
+      "coverage": 0.0,
+      "action": "RETRIEVE",
+      "confidence": 0.9979104399681091
+     },
+     {
+      "steps": 4,
+      "coverage": 0.05,
+      "action": "RETRIEVE",
+      "confidence": 0.997391939163208
+     },
+     {
+      "steps": 4,
+      "coverage": 0.1,
+      "action": "RETRIEVE",
+      "confidence": 0.997391939163208
+     },
+     {
+      "steps": 4,
+      "coverage": 0.15,
+      "action": "RETRIEVE",
+      "confidence": 0.997391939163208
+     },
+     {
+      "steps": 4,
+      "coverage": 0.2,
+      "action": "RETRIEVE",
+      "confidence": 0.9973141551017761
+     },
+     {
+      "steps": 4,
+      "coverage": 0.25,
+      "action": "RETRIEVE",
+      "confidence": 0.9973141551017761
+     },
+     {
+      "steps": 4,
+      "coverage": 0.3,
+      "action": "RETRIEVE",
+      "confidence": 0.9973141551017761
+     },
+     {
+      "steps": 4,
+      "coverage": 0.35,
+      "action": "RETRIEVE",
+      "confidence": 0.9973483085632324
+     },
+     {
+      "steps": 4,
+      "coverage": 0.4,
+      "action": "RETRIEVE",
+      "confidence": 0.9973268508911133
+     },
+     {
+      "steps": 4,
+      "coverage": 0.45,
+      "action": "RETRIEVE",
+      "confidence": 0.9973269701004028
+     },
+     {
+      "steps": 4,
+      "coverage": 0.5,
+      "action": "RETRIEVE",
+      "confidence": 0.9973269701004028
+     },
+     {
+      "steps": 4,
+      "coverage": 0.55,
+      "action": "RETRIEVE",
+      "confidence": 0.9973269701004028
+     },
+     {
+      "steps": 4,
+      "coverage": 0.6,
+      "action": "RETRIEVE",
+      "confidence": 0.9972307085990906
+     },
+     {
+      "steps": 4,
+      "coverage": 0.65,
+      "action": "RETRIEVE",
+      "confidence": 0.995898425579071
+     },
+     {
+      "steps": 4,
+      "coverage": 0.7,
+      "action": "RETRIEVE",
+      "confidence": 0.937801718711853
+     },
+     {
+      "steps": 4,
+      "coverage": 0.75,
+      "action": "RETRIEVE",
+      "confidence": 0.7269705533981323
+     },
+     {
+      "steps": 4,
+      "coverage": 0.8,
+      "action": "RETRIEVE",
+      "confidence": 0.46606194972991943
+     },
+     {
+      "steps": 4,
+      "coverage": 0.85,
+      "action": "STOP",
+      "confidence": 0.4952390193939209
+     },
+     {
+      "steps": 4,
+      "coverage": 0.9,
+      "action": "STOP",
+      "confidence": 0.7262537479400635
+     },
+     {
+      "steps": 4,
+      "coverage": 0.95,
+      "action": "STOP",
+      "confidence": 0.7613102793693542
+     },
+     {
+      "steps": 4,
+      "coverage": 1.0,
+      "action": "STOP",
+      "confidence": 0.7735180258750916
+     },
+     {
+      "steps": 5,
+      "coverage": 0.0,
+      "action": "RETRIEVE",
+      "confidence": 0.9974875450134277
+     },
+     {
+      "steps": 5,
+      "coverage": 0.05,
+      "action": "RETRIEVE",
+      "confidence": 0.9972495436668396
+     },
+     {
+      "steps": 5,
+      "coverage": 0.1,
+      "action": "RETRIEVE",
+      "confidence": 0.9972495436668396
+     },
+     {
+      "steps": 5,
+      "coverage": 0.15,
+      "action": "RETRIEVE",
+      "confidence": 0.9972495436668396
+     },
+     {
+      "steps": 5,
+      "coverage": 0.2,
+      "action": "RETRIEVE",
+      "confidence": 0.9971718192100525
+     },
+     {
+      "steps": 5,
+      "coverage": 0.25,
+      "action": "RETRIEVE",
+      "confidence": 0.9971718192100525
+     },
+     {
+      "steps": 5,
+      "coverage": 0.3,
+      "action": "RETRIEVE",
+      "confidence": 0.9971718192100525
+     },
+     {
+      "steps": 5,
+      "coverage": 0.35,
+      "action": "RETRIEVE",
+      "confidence": 0.9972096085548401
+     },
+     {
+      "steps": 5,
+      "coverage": 0.4,
+      "action": "RETRIEVE",
+      "confidence": 0.997188150882721
+     },
+     {
+      "steps": 5,
+      "coverage": 0.45,
+      "action": "RETRIEVE",
+      "confidence": 0.9971882700920105
+     },
+     {
+      "steps": 5,
+      "coverage": 0.5,
+      "action": "RETRIEVE",
+      "confidence": 0.9971882700920105
+     },
+     {
+      "steps": 5,
+      "coverage": 0.55,
+      "action": "RETRIEVE",
+      "confidence": 0.9971882700920105
+     },
+     {
+      "steps": 5,
+      "coverage": 0.6,
+      "action": "RETRIEVE",
+      "confidence": 0.9970857501029968
+     },
+     {
+      "steps": 5,
+      "coverage": 0.65,
+      "action": "RETRIEVE",
+      "confidence": 0.9956680536270142
+     },
+     {
+      "steps": 5,
+      "coverage": 0.7,
+      "action": "RETRIEVE",
+      "confidence": 0.9336791038513184
+     },
+     {
+      "steps": 5,
+      "coverage": 0.75,
+      "action": "RETRIEVE",
+      "confidence": 0.7135195136070251
+     },
+     {
+      "steps": 5,
+      "coverage": 0.8,
+      "action": "RETRIEVE",
+      "confidence": 0.44924476742744446
+     },
+     {
+      "steps": 5,
+      "coverage": 0.85,
+      "action": "STOP",
+      "confidence": 0.4893241822719574
+     },
+     {
+      "steps": 5,
+      "coverage": 0.9,
+      "action": "STOP",
+      "confidence": 0.7262537479400635
+     },
+     {
+      "steps": 5,
+      "coverage": 0.95,
+      "action": "STOP",
+      "confidence": 0.7613102793693542
+     },
+     {
+      "steps": 5,
+      "coverage": 1.0,
+      "action": "STOP",
+      "confidence": 0.7735180258750916
+     },
+     {
+      "steps": 6,
+      "coverage": 0.0,
+      "action": "RETRIEVE",
+      "confidence": 0.9974875450134277
+     },
+     {
+      "steps": 6,
+      "coverage": 0.05,
+      "action": "RETRIEVE",
+      "confidence": 0.9972495436668396
+     },
+     {
+      "steps": 6,
+      "coverage": 0.1,
+      "action": "RETRIEVE",
+      "confidence": 0.9972495436668396
+     },
+     {
+      "steps": 6,
+      "coverage": 0.15,
+      "action": "RETRIEVE",
+      "confidence": 0.9972495436668396
+     },
+     {
+      "steps": 6,
+      "coverage": 0.2,
+      "action": "RETRIEVE",
+      "confidence": 0.9971718192100525
+     },
+     {
+      "steps": 6,
+      "coverage": 0.25,
+      "action": "RETRIEVE",
+      "confidence": 0.9971718192100525
+     },
+     {
+      "steps": 6,
+      "coverage": 0.3,
+      "action": "RETRIEVE",
+      "confidence": 0.9971718192100525
+     },
+     {
+      "steps": 6,
+      "coverage": 0.35,
+      "action": "RETRIEVE",
+      "confidence": 0.9972096085548401
+     },
+     {
+      "steps": 6,
+      "coverage": 0.4,
+      "action": "RETRIEVE",
+      "confidence": 0.997188150882721
+     },
+     {
+      "steps": 6,
+      "coverage": 0.45,
+      "action": "RETRIEVE",
+      "confidence": 0.9971882700920105
+     },
+     {
+      "steps": 6,
+      "coverage": 0.5,
+      "action": "RETRIEVE",
+      "confidence": 0.9971882700920105
+     },
+     {
+      "steps": 6,
+      "coverage": 0.55,
+      "action": "RETRIEVE",
+      "confidence": 0.9971882700920105
+     },
+     {
+      "steps": 6,
+      "coverage": 0.6,
+      "action": "RETRIEVE",
+      "confidence": 0.9970857501029968
+     },
+     {
+      "steps": 6,
+      "coverage": 0.65,
+      "action": "RETRIEVE",
+      "confidence": 0.9956680536270142
+     },
+     {
+      "steps": 6,
+      "coverage": 0.7,
+      "action": "RETRIEVE",
+      "confidence": 0.9336791038513184
+     },
+     {
+      "steps": 6,
+      "coverage": 0.75,
+      "action": "RETRIEVE",
+      "confidence": 0.7135195136070251
+     },
+     {
+      "steps": 6,
+      "coverage": 0.8,
+      "action": "RETRIEVE",
+      "confidence": 0.44924476742744446
+     },
+     {
+      "steps": 6,
+      "coverage": 0.85,
+      "action": "STOP",
+      "confidence": 0.4893241822719574
+     },
+     {
+      "steps": 6,
+      "coverage": 0.9,
+      "action": "STOP",
+      "confidence": 0.7262537479400635
+     },
+     {
+      "steps": 6,
+      "coverage": 0.95,
+      "action": "STOP",
+      "confidence": 0.7613102793693542
+     },
+     {
+      "steps": 6,
+      "coverage": 1.0,
+      "action": "STOP",
+      "confidence": 0.7735180258750916
+     },
+     {
+      "steps": 7,
+      "coverage": 0.0,
+      "action": "RETRIEVE",
+      "confidence": 0.9974138140678406
+     },
+     {
+      "steps": 7,
+      "coverage": 0.05,
+      "action": "RETRIEVE",
+      "confidence": 0.9970629811286926
+     },
+     {
+      "steps": 7,
+      "coverage": 0.1,
+      "action": "RETRIEVE",
+      "confidence": 0.9970629811286926
+     },
+     {
+      "steps": 7,
+      "coverage": 0.15,
+      "action": "RETRIEVE",
+      "confidence": 0.9970629811286926
+     },
+     {
+      "steps": 7,
+      "coverage": 0.2,
+      "action": "RETRIEVE",
+      "confidence": 0.9969852566719055
+     },
+     {
+      "steps": 7,
+      "coverage": 0.25,
+      "action": "RETRIEVE",
+      "confidence": 0.9969852566719055
+     },
+     {
+      "steps": 7,
+      "coverage": 0.3,
+      "action": "RETRIEVE",
+      "confidence": 0.9969852566719055
+     },
+     {
+      "steps": 7,
+      "coverage": 0.35,
+      "action": "RETRIEVE",
+      "confidence": 0.9970278143882751
+     },
+     {
+      "steps": 7,
+      "coverage": 0.4,
+      "action": "RETRIEVE",
+      "confidence": 0.997006356716156
+     },
+     {
+      "steps": 7,
+      "coverage": 0.45,
+      "action": "RETRIEVE",
+      "confidence": 0.9970064759254456
+     },
+     {
+      "steps": 7,
+      "coverage": 0.5,
+      "action": "RETRIEVE",
+      "confidence": 0.9970064759254456
+     },
+     {
+      "steps": 7,
+      "coverage": 0.55,
+      "action": "RETRIEVE",
+      "confidence": 0.9970064759254456
+     },
+     {
+      "steps": 7,
+      "coverage": 0.6,
+      "action": "RETRIEVE",
+      "confidence": 0.99689781665802
+     },
+     {
+      "steps": 7,
+      "coverage": 0.65,
+      "action": "RETRIEVE",
+      "confidence": 0.9953944683074951
+     },
+     {
+      "steps": 7,
+      "coverage": 0.7,
+      "action": "RETRIEVE",
+      "confidence": 0.9344280362129211
+     },
+     {
+      "steps": 7,
+      "coverage": 0.75,
+      "action": "RETRIEVE",
+      "confidence": 0.7152600288391113
+     },
+     {
+      "steps": 7,
+      "coverage": 0.8,
+      "action": "RETRIEVE",
+      "confidence": 0.4518148601055145
+     },
+     {
+      "steps": 7,
+      "coverage": 0.85,
+      "action": "STOP",
+      "confidence": 0.48642870783805847
+     },
+     {
+      "steps": 7,
+      "coverage": 0.9,
+      "action": "STOP",
+      "confidence": 0.723943829536438
+     },
+     {
+      "steps": 7,
+      "coverage": 0.95,
+      "action": "STOP",
+      "confidence": 0.7591980695724487
+     },
+     {
+      "steps": 7,
+      "coverage": 1.0,
+      "action": "STOP",
+      "confidence": 0.7714813351631165
+     },
+     {
+      "steps": 8,
+      "coverage": 0.0,
+      "action": "RETRIEVE",
+      "confidence": 0.9974138140678406
+     },
+     {
+      "steps": 8,
+      "coverage": 0.05,
+      "action": "RETRIEVE",
+      "confidence": 0.9970629811286926
+     },
+     {
+      "steps": 8,
+      "coverage": 0.1,
+      "action": "RETRIEVE",
+      "confidence": 0.9970629811286926
+     },
+     {
+      "steps": 8,
+      "coverage": 0.15,
+      "action": "RETRIEVE",
+      "confidence": 0.9970629811286926
+     },
+     {
+      "steps": 8,
+      "coverage": 0.2,
+      "action": "RETRIEVE",
+      "confidence": 0.9969852566719055
+     },
+     {
+      "steps": 8,
+      "coverage": 0.25,
+      "action": "RETRIEVE",
+      "confidence": 0.9969852566719055
+     },
+     {
+      "steps": 8,
+      "coverage": 0.3,
+      "action": "RETRIEVE",
+      "confidence": 0.9969852566719055
+     },
+     {
+      "steps": 8,
+      "coverage": 0.35,
+      "action": "RETRIEVE",
+      "confidence": 0.9970278143882751
+     },
+     {
+      "steps": 8,
+      "coverage": 0.4,
+      "action": "RETRIEVE",
+      "confidence": 0.997006356716156
+     },
+     {
+      "steps": 8,
+      "coverage": 0.45,
+      "action": "RETRIEVE",
+      "confidence": 0.9970064759254456
+     },
+     {
+      "steps": 8,
+      "coverage": 0.5,
+      "action": "RETRIEVE",
+      "confidence": 0.9970064759254456
+     },
+     {
+      "steps": 8,
+      "coverage": 0.55,
+      "action": "RETRIEVE",
+      "confidence": 0.9970064759254456
+     },
+     {
+      "steps": 8,
+      "coverage": 0.6,
+      "action": "RETRIEVE",
+      "confidence": 0.99689781665802
+     },
+     {
+      "steps": 8,
+      "coverage": 0.65,
+      "action": "RETRIEVE",
+      "confidence": 0.9953944683074951
+     },
+     {
+      "steps": 8,
+      "coverage": 0.7,
+      "action": "RETRIEVE",
+      "confidence": 0.9393327832221985
+     },
+     {
+      "steps": 8,
+      "coverage": 0.75,
+      "action": "RETRIEVE",
+      "confidence": 0.72612065076828
+     },
+     {
+      "steps": 8,
+      "coverage": 0.8,
+      "action": "RETRIEVE",
+      "confidence": 0.4682411849498749
+     },
+     {
+      "steps": 8,
+      "coverage": 0.85,
+      "action": "STOP",
+      "confidence": 0.4643757939338684
+     },
+     {
+      "steps": 8,
+      "coverage": 0.9,
+      "action": "STOP",
+      "confidence": 0.7059240341186523
+     },
+     {
+      "steps": 8,
+      "coverage": 0.95,
+      "action": "STOP",
+      "confidence": 0.7400329113006592
+     },
+     {
+      "steps": 8,
+      "coverage": 1.0,
+      "action": "STOP",
+      "confidence": 0.7548812627792358
+     },
+     {
+      "steps": 9,
+      "coverage": 0.0,
+      "action": "RETRIEVE",
+      "confidence": 0.9971629977226257
+     },
+     {
+      "steps": 9,
+      "coverage": 0.05,
+      "action": "RETRIEVE",
+      "confidence": 0.997002899646759
+     },
+     {
+      "steps": 9,
+      "coverage": 0.1,
+      "action": "RETRIEVE",
+      "confidence": 0.997002899646759
+     },
+     {
+      "steps": 9,
+      "coverage": 0.15,
+      "action": "RETRIEVE",
+      "confidence": 0.997002899646759
+     },
+     {
+      "steps": 9,
+      "coverage": 0.2,
+      "action": "RETRIEVE",
+      "confidence": 0.9969251751899719
+     },
+     {
+      "steps": 9,
+      "coverage": 0.25,
+      "action": "RETRIEVE",
+      "confidence": 0.9969251751899719
+     },
+     {
+      "steps": 9,
+      "coverage": 0.3,
+      "action": "RETRIEVE",
+      "confidence": 0.9969251751899719
+     },
+     {
+      "steps": 9,
+      "coverage": 0.35,
+      "action": "RETRIEVE",
+      "confidence": 0.9969691634178162
+     },
+     {
+      "steps": 9,
+      "coverage": 0.4,
+      "action": "RETRIEVE",
+      "confidence": 0.996947705745697
+     },
+     {
+      "steps": 9,
+      "coverage": 0.45,
+      "action": "RETRIEVE",
+      "confidence": 0.9969478249549866
+     },
+     {
+      "steps": 9,
+      "coverage": 0.5,
+      "action": "RETRIEVE",
+      "confidence": 0.9969478249549866
+     },
+     {
+      "steps": 9,
+      "coverage": 0.55,
+      "action": "RETRIEVE",
+      "confidence": 0.9969478249549866
+     },
+     {
+      "steps": 9,
+      "coverage": 0.6,
+      "action": "RETRIEVE",
+      "confidence": 0.9968374967575073
+     },
+     {
+      "steps": 9,
+      "coverage": 0.65,
+      "action": "RETRIEVE",
+      "confidence": 0.9953108429908752
+     },
+     {
+      "steps": 9,
+      "coverage": 0.7,
+      "action": "RETRIEVE",
+      "confidence": 0.9426783323287964
+     },
+     {
+      "steps": 9,
+      "coverage": 0.75,
+      "action": "RETRIEVE",
+      "confidence": 0.7325020432472229
+     },
+     {
+      "steps": 9,
+      "coverage": 0.8,
+      "action": "RETRIEVE",
+      "confidence": 0.4672372341156006
+     },
+     {
+      "steps": 9,
+      "coverage": 0.85,
+      "action": "STOP",
+      "confidence": 0.46287962794303894
+     },
+     {
+      "steps": 9,
+      "coverage": 0.9,
+      "action": "STOP",
+      "confidence": 0.703434944152832
+     },
+     {
+      "steps": 9,
+      "coverage": 0.95,
+      "action": "STOP",
+      "confidence": 0.7337571978569031
+     },
+     {
+      "steps": 9,
+      "coverage": 1.0,
+      "action": "STOP",
+      "confidence": 0.7502459287643433
+     },
+     {
+      "steps": 10,
+      "coverage": 0.0,
+      "action": "RETRIEVE",
+      "confidence": 0.997025191783905
+     },
+     {
+      "steps": 10,
+      "coverage": 0.05,
+      "action": "RETRIEVE",
+      "confidence": 0.9968498349189758
+     },
+     {
+      "steps": 10,
+      "coverage": 0.1,
+      "action": "RETRIEVE",
+      "confidence": 0.9968498349189758
+     },
+     {
+      "steps": 10,
+      "coverage": 0.15,
+      "action": "RETRIEVE",
+      "confidence": 0.9968498349189758
+     },
+     {
+      "steps": 10,
+      "coverage": 0.2,
+      "action": "RETRIEVE",
+      "confidence": 0.9967756867408752
+     },
+     {
+      "steps": 10,
+      "coverage": 0.25,
+      "action": "RETRIEVE",
+      "confidence": 0.9967756867408752
+     },
+     {
+      "steps": 10,
+      "coverage": 0.3,
+      "action": "RETRIEVE",
+      "confidence": 0.9967756867408752
+     },
+     {
+      "steps": 10,
+      "coverage": 0.35,
+      "action": "RETRIEVE",
+      "confidence": 0.996825098991394
+     },
+     {
+      "steps": 10,
+      "coverage": 0.4,
+      "action": "RETRIEVE",
+      "confidence": 0.9968045949935913
+     },
+     {
+      "steps": 10,
+      "coverage": 0.45,
+      "action": "RETRIEVE",
+      "confidence": 0.9968047142028809
+     },
+     {
+      "steps": 10,
+      "coverage": 0.5,
+      "action": "RETRIEVE",
+      "confidence": 0.9968047142028809
+     },
+     {
+      "steps": 10,
+      "coverage": 0.55,
+      "action": "RETRIEVE",
+      "confidence": 0.9968047142028809
+     },
+     {
+      "steps": 10,
+      "coverage": 0.6,
+      "action": "RETRIEVE",
+      "confidence": 0.9966766834259033
+     },
+     {
+      "steps": 10,
+      "coverage": 0.65,
+      "action": "RETRIEVE",
+      "confidence": 0.9949072003364563
+     },
+     {
+      "steps": 10,
+      "coverage": 0.7,
+      "action": "RETRIEVE",
+      "confidence": 0.9445232152938843
+     },
+     {
+      "steps": 10,
+      "coverage": 0.75,
+      "action": "RETRIEVE",
+      "confidence": 0.7416357398033142
+     },
+     {
+      "steps": 10,
+      "coverage": 0.8,
+      "action": "RETRIEVE",
+      "confidence": 0.47413066029548645
+     },
+     {
+      "steps": 10,
+      "coverage": 0.85,
+      "action": "STOP",
+      "confidence": 0.479775071144104
+     },
+     {
+      "steps": 10,
+      "coverage": 0.9,
+      "action": "STOP",
+      "confidence": 0.7165930867195129
+     },
+     {
+      "steps": 10,
+      "coverage": 0.95,
+      "action": "STOP",
+      "confidence": 0.74510657787323
+     },
+     {
+      "steps": 10,
+      "coverage": 1.0,
+      "action": "STOP",
+      "confidence": 0.7614560723304749
+     },
+     {
+      "steps": 11,
+      "coverage": 0.0,
+      "action": "RETRIEVE",
+      "confidence": 0.997025191783905
+     },
+     {
+      "steps": 11,
+      "coverage": 0.05,
+      "action": "RETRIEVE",
+      "confidence": 0.9968498349189758
+     },
+     {
+      "steps": 11,
+      "coverage": 0.1,
+      "action": "RETRIEVE",
+      "confidence": 0.9968498349189758
+     },
+     {
+      "steps": 11,
+      "coverage": 0.15,
+      "action": "RETRIEVE",
+      "confidence": 0.9968498349189758
+     },
+     {
+      "steps": 11,
+      "coverage": 0.2,
+      "action": "RETRIEVE",
+      "confidence": 0.9967756867408752
+     },
+     {
+      "steps": 11,
+      "coverage": 0.25,
+      "action": "RETRIEVE",
+      "confidence": 0.9967756867408752
+     },
+     {
+      "steps": 11,
+      "coverage": 0.3,
+      "action": "RETRIEVE",
+      "confidence": 0.9967756867408752
+     },
+     {
+      "steps": 11,
+      "coverage": 0.35,
+      "action": "RETRIEVE",
+      "confidence": 0.996825098991394
+     },
+     {
+      "steps": 11,
+      "coverage": 0.4,
+      "action": "RETRIEVE",
+      "confidence": 0.9968045949935913
+     },
+     {
+      "steps": 11,
+      "coverage": 0.45,
+      "action": "RETRIEVE",
+      "confidence": 0.9968047142028809
+     },
+     {
+      "steps": 11,
+      "coverage": 0.5,
+      "action": "RETRIEVE",
+      "confidence": 0.9968047142028809
+     },
+     {
+      "steps": 11,
+      "coverage": 0.55,
+      "action": "RETRIEVE",
+      "confidence": 0.9968047142028809
+     },
+     {
+      "steps": 11,
+      "coverage": 0.6,
+      "action": "RETRIEVE",
+      "confidence": 0.9966766834259033
+     },
+     {
+      "steps": 11,
+      "coverage": 0.65,
+      "action": "RETRIEVE",
+      "confidence": 0.9949072003364563
+     },
+     {
+      "steps": 11,
+      "coverage": 0.7,
+      "action": "RETRIEVE",
+      "confidence": 0.9445232152938843
+     },
+     {
+      "steps": 11,
+      "coverage": 0.75,
+      "action": "RETRIEVE",
+      "confidence": 0.7416357398033142
+     },
+     {
+      "steps": 11,
+      "coverage": 0.8,
+      "action": "RETRIEVE",
+      "confidence": 0.47413066029548645
+     },
+     {
+      "steps": 11,
+      "coverage": 0.85,
+      "action": "STOP",
+      "confidence": 0.479775071144104
+     },
+     {
+      "steps": 11,
+      "coverage": 0.9,
+      "action": "STOP",
+      "confidence": 0.7165930867195129
+     },
+     {
+      "steps": 11,
+      "coverage": 0.95,
+      "action": "STOP",
+      "confidence": 0.74510657787323
+     },
+     {
+      "steps": 11,
+      "coverage": 1.0,
+      "action": "STOP",
+      "confidence": 0.7614560723304749
+     },
+     {
+      "steps": 12,
+      "coverage": 0.0,
+      "action": "RETRIEVE",
+      "confidence": 0.9964593052864075
+     },
+     {
+      "steps": 12,
+      "coverage": 0.05,
+      "action": "RETRIEVE",
+      "confidence": 0.9962506890296936
+     },
+     {
+      "steps": 12,
+      "coverage": 0.1,
+      "action": "RETRIEVE",
+      "confidence": 0.9962506890296936
+     },
+     {
+      "steps": 12,
+      "coverage": 0.15,
+      "action": "RETRIEVE",
+      "confidence": 0.9962506890296936
+     },
+     {
+      "steps": 12,
+      "coverage": 0.2,
+      "action": "RETRIEVE",
+      "confidence": 0.9961626529693604
+     },
+     {
+      "steps": 12,
+      "coverage": 0.25,
+      "action": "RETRIEVE",
+      "confidence": 0.9961626529693604
+     },
+     {
+      "steps": 12,
+      "coverage": 0.3,
+      "action": "RETRIEVE",
+      "confidence": 0.9961626529693604
+     },
+     {
+      "steps": 12,
+      "coverage": 0.35,
+      "action": "RETRIEVE",
+      "confidence": 0.9962213039398193
+     },
+     {
+      "steps": 12,
+      "coverage": 0.4,
+      "action": "RETRIEVE",
+      "confidence": 0.9961971044540405
+     },
+     {
+      "steps": 12,
+      "coverage": 0.45,
+      "action": "RETRIEVE",
+      "confidence": 0.9961972236633301
+     },
+     {
+      "steps": 12,
+      "coverage": 0.5,
+      "action": "RETRIEVE",
+      "confidence": 0.9961972236633301
+     },
+     {
+      "steps": 12,
+      "coverage": 0.55,
+      "action": "RETRIEVE",
+      "confidence": 0.9961972236633301
+     },
+     {
+      "steps": 12,
+      "coverage": 0.6,
+      "action": "RETRIEVE",
+      "confidence": 0.996044933795929
+     },
+     {
+      "steps": 12,
+      "coverage": 0.65,
+      "action": "RETRIEVE",
+      "confidence": 0.9939411878585815
+     },
+     {
+      "steps": 12,
+      "coverage": 0.7,
+      "action": "RETRIEVE",
+      "confidence": 0.9346262216567993
+     },
+     {
+      "steps": 12,
+      "coverage": 0.75,
+      "action": "RETRIEVE",
+      "confidence": 0.7067804932594299
+     },
+     {
+      "steps": 12,
+      "coverage": 0.8,
+      "action": "RETRIEVE",
+      "confidence": 0.43088075518608093
+     },
+     {
+      "steps": 12,
+      "coverage": 0.85,
+      "action": "STOP",
+      "confidence": 0.4966326355934143
+     },
+     {
+      "steps": 12,
+      "coverage": 0.9,
+      "action": "STOP",
+      "confidence": 0.7271080017089844
+     },
+     {
+      "steps": 12,
+      "coverage": 0.95,
+      "action": "STOP",
+      "confidence": 0.7415465116500854
+     },
+     {
+      "steps": 12,
+      "coverage": 1.0,
+      "action": "STOP",
+      "confidence": 0.7638912200927734
+     }
+    ]
+   }
+  ]
+ },
+ "efficiency": {
+  "jev_decision_latency": {
+   "p50_ms": 0.6160999764688313,
+   "p95_ms": 1.0742350001237355,
+   "p99_ms": 1.5457629831507802,
+   "mean_ms": 0.6616818423744438
+  },
+  "llm_gate_decision_ms": 736.6743215031315,
+  "speedup_per_decision": 1195.705810159855,
+  "model_leaves": 3718,
+  "model_trees": 320,
+  "saving_per_query_usd": 0.009469814583333333,
+  "saving_per_million_usd": 9469.814583333333,
+  "latency_saved_hours_per_million": 2039.1108037032757
+ },
+ "test_tasks": [
+  {
+   "id": "FT_NOW_000",
+   "company": "NOW",
+   "company_name": "ServiceNow",
+   "sector": "Technology",
+   "qtype": "factual_retrieval",
+   "question": "What did ServiceNow report as operating margin for FY2023?",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_NOW_001",
+   "company": "NOW",
+   "company_name": "ServiceNow",
+   "sector": "Technology",
+   "qtype": "calculation",
+   "question": "Compute ServiceNow's year-over-year growth in operating income for FY2022.",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_NOW_002",
+   "company": "NOW",
+   "company_name": "ServiceNow",
+   "sector": "Technology",
+   "qtype": "comparison",
+   "question": "Compare ServiceNow's backlog against R&D expense trends in FY2024.",
+   "period": "FY2024"
+  },
+  {
+   "id": "FT_NOW_003",
+   "company": "NOW",
+   "company_name": "ServiceNow",
+   "sector": "Technology",
+   "qtype": "multi_document_synthesis",
+   "question": "Synthesize the drivers of ServiceNow's operating margin across the FY2024 10-K and Q4 release.",
+   "period": "FY2024"
+  },
+  {
+   "id": "FT_NOW_004",
+   "company": "NOW",
+   "company_name": "ServiceNow",
+   "sector": "Technology",
+   "qtype": "causal_analysis",
+   "question": "What explains the shift in ServiceNow's Enterprise profitability during FY2024?",
+   "period": "FY2024"
+  },
+  {
+   "id": "FT_NOW_005",
+   "company": "NOW",
+   "company_name": "ServiceNow",
+   "sector": "Technology",
+   "qtype": "factual_retrieval",
+   "question": "What did ServiceNow report as total revenue for FY2022?",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_NOW_006",
+   "company": "NOW",
+   "company_name": "ServiceNow",
+   "sector": "Technology",
+   "qtype": "calculation",
+   "question": "Compute ServiceNow's year-over-year growth in free cash flow for FY2023.",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_NOW_007",
+   "company": "NOW",
+   "company_name": "ServiceNow",
+   "sector": "Technology",
+   "qtype": "comparison",
+   "question": "Compare ServiceNow's operating income against backlog trends in FY2024.",
+   "period": "FY2024"
+  },
+  {
+   "id": "FT_NOW_008",
+   "company": "NOW",
+   "company_name": "ServiceNow",
+   "sector": "Technology",
+   "qtype": "multi_document_synthesis",
+   "question": "How do management's FY2022 guidance and reported gross margin for ServiceNow reconcile?",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_NOW_009",
+   "company": "NOW",
+   "company_name": "ServiceNow",
+   "sector": "Technology",
+   "qtype": "causal_analysis",
+   "question": "What explains the shift in ServiceNow's Cloud profitability during FY2024?",
+   "period": "FY2024"
+  },
+  {
+   "id": "FT_NOW_010",
+   "company": "NOW",
+   "company_name": "ServiceNow",
+   "sector": "Technology",
+   "qtype": "factual_retrieval",
+   "question": "What did ServiceNow report as backlog for FY2022?",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_NOW_011",
+   "company": "NOW",
+   "company_name": "ServiceNow",
+   "sector": "Technology",
+   "qtype": "calculation",
+   "question": "By what percentage did ServiceNow's operating income change from FY2022 to FY2023?",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_NOW_012",
+   "company": "NOW",
+   "company_name": "ServiceNow",
+   "sector": "Technology",
+   "qtype": "comparison",
+   "question": "Compare ServiceNow's operating margin against free cash flow trends in FY2024.",
+   "period": "FY2024"
+  },
+  {
+   "id": "FT_NOW_013",
+   "company": "NOW",
+   "company_name": "ServiceNow",
+   "sector": "Technology",
+   "qtype": "multi_document_synthesis",
+   "question": "Synthesize the drivers of ServiceNow's total revenue across the FY2024 10-K and Q4 release.",
+   "period": "FY2024"
+  },
+  {
+   "id": "FT_NOW_014",
+   "company": "NOW",
+   "company_name": "ServiceNow",
+   "sector": "Technology",
+   "qtype": "causal_analysis",
+   "question": "What explains the shift in ServiceNow's Subscription profitability during FY2023?",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_NOW_015",
+   "company": "NOW",
+   "company_name": "ServiceNow",
+   "sector": "Technology",
+   "qtype": "factual_retrieval",
+   "question": "What was ServiceNow's operating margin in FY2023?",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_NOW_016",
+   "company": "NOW",
+   "company_name": "ServiceNow",
+   "sector": "Technology",
+   "qtype": "calculation",
+   "question": "By what percentage did ServiceNow's gross margin change from FY2021 to FY2022?",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_NOW_017",
+   "company": "NOW",
+   "company_name": "ServiceNow",
+   "sector": "Technology",
+   "qtype": "comparison",
+   "question": "Compare ServiceNow's total revenue against R&D expense trends in FY2022.",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_NOW_018",
+   "company": "NOW",
+   "company_name": "ServiceNow",
+   "sector": "Technology",
+   "qtype": "multi_document_synthesis",
+   "question": "How do management's FY2024 guidance and reported operating margin for ServiceNow reconcile?",
+   "period": "FY2024"
+  },
+  {
+   "id": "FT_NOW_019",
+   "company": "NOW",
+   "company_name": "ServiceNow",
+   "sector": "Technology",
+   "qtype": "causal_analysis",
+   "question": "What explains the shift in ServiceNow's Cloud profitability during FY2024?",
+   "period": "FY2024"
+  },
+  {
+   "id": "FT_NOW_020",
+   "company": "NOW",
+   "company_name": "ServiceNow",
+   "sector": "Technology",
+   "qtype": "factual_retrieval",
+   "question": "What was ServiceNow's operating income in FY2022?",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_NOW_021",
+   "company": "NOW",
+   "company_name": "ServiceNow",
+   "sector": "Technology",
+   "qtype": "calculation",
+   "question": "Compute ServiceNow's year-over-year growth in total revenue for FY2022.",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_NOW_022",
+   "company": "NOW",
+   "company_name": "ServiceNow",
+   "sector": "Technology",
+   "qtype": "comparison",
+   "question": "Did ServiceNow's Platform segment grow faster than its Professional Services segment in FY2024?",
+   "period": "FY2024"
+  },
+  {
+   "id": "FT_NOW_023",
+   "company": "NOW",
+   "company_name": "ServiceNow",
+   "sector": "Technology",
+   "qtype": "multi_document_synthesis",
+   "question": "How do management's FY2023 guidance and reported backlog for ServiceNow reconcile?",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_NOW_024",
+   "company": "NOW",
+   "company_name": "ServiceNow",
+   "sector": "Technology",
+   "qtype": "causal_analysis",
+   "question": "What explains the shift in ServiceNow's Enterprise profitability during FY2024?",
+   "period": "FY2024"
+  },
+  {
+   "id": "FT_NOW_025",
+   "company": "NOW",
+   "company_name": "ServiceNow",
+   "sector": "Technology",
+   "qtype": "factual_retrieval",
+   "question": "What did ServiceNow report as backlog for FY2022?",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_NOW_026",
+   "company": "NOW",
+   "company_name": "ServiceNow",
+   "sector": "Technology",
+   "qtype": "calculation",
+   "question": "Compute ServiceNow's year-over-year growth in backlog for FY2024.",
+   "period": "FY2024"
+  },
+  {
+   "id": "FT_NOW_027",
+   "company": "NOW",
+   "company_name": "ServiceNow",
+   "sector": "Technology",
+   "qtype": "comparison",
+   "question": "Did ServiceNow's Enterprise segment grow faster than its Cloud segment in FY2024?",
+   "period": "FY2024"
+  },
+  {
+   "id": "FT_NOW_028",
+   "company": "NOW",
+   "company_name": "ServiceNow",
+   "sector": "Technology",
+   "qtype": "multi_document_synthesis",
+   "question": "Synthesize the drivers of ServiceNow's operating income across the FY2022 10-K and Q4 release.",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_NOW_029",
+   "company": "NOW",
+   "company_name": "ServiceNow",
+   "sector": "Technology",
+   "qtype": "causal_analysis",
+   "question": "Why did ServiceNow's operating margin change in FY2022, and which segment drove it?",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_NOW_030",
+   "company": "NOW",
+   "company_name": "ServiceNow",
+   "sector": "Technology",
+   "qtype": "factual_retrieval",
+   "question": "What was ServiceNow's total revenue in FY2022?",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_NOW_031",
+   "company": "NOW",
+   "company_name": "ServiceNow",
+   "sector": "Technology",
+   "qtype": "calculation",
+   "question": "By what percentage did ServiceNow's R&D expense change from FY2022 to FY2023?",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_NOW_032",
+   "company": "NOW",
+   "company_name": "ServiceNow",
+   "sector": "Technology",
+   "qtype": "comparison",
+   "question": "Did ServiceNow's Platform segment grow faster than its Enterprise segment in FY2023?",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_NOW_033",
+   "company": "NOW",
+   "company_name": "ServiceNow",
+   "sector": "Technology",
+   "qtype": "multi_document_synthesis",
+   "question": "Synthesize the drivers of ServiceNow's R&D expense across the FY2023 10-K and Q4 release.",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_NOW_034",
+   "company": "NOW",
+   "company_name": "ServiceNow",
+   "sector": "Technology",
+   "qtype": "causal_analysis",
+   "question": "What explains the shift in ServiceNow's Enterprise profitability during FY2022?",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_NOW_035",
+   "company": "NOW",
+   "company_name": "ServiceNow",
+   "sector": "Technology",
+   "qtype": "factual_retrieval",
+   "question": "What was ServiceNow's backlog in FY2023?",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_NOW_036",
+   "company": "NOW",
+   "company_name": "ServiceNow",
+   "sector": "Technology",
+   "qtype": "calculation",
+   "question": "Compute ServiceNow's year-over-year growth in operating margin for FY2023.",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_NOW_037",
+   "company": "NOW",
+   "company_name": "ServiceNow",
+   "sector": "Technology",
+   "qtype": "comparison",
+   "question": "Did ServiceNow's Cloud segment grow faster than its Professional Services segment in FY2023?",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_NOW_038",
+   "company": "NOW",
+   "company_name": "ServiceNow",
+   "sector": "Technology",
+   "qtype": "multi_document_synthesis",
+   "question": "Synthesize the drivers of ServiceNow's backlog across the FY2024 10-K and Q4 release.",
+   "period": "FY2024"
+  },
+  {
+   "id": "FT_NOW_039",
+   "company": "NOW",
+   "company_name": "ServiceNow",
+   "sector": "Technology",
+   "qtype": "causal_analysis",
+   "question": "Why did ServiceNow's backlog change in FY2022, and which segment drove it?",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_INTU_000",
+   "company": "INTU",
+   "company_name": "Intuit",
+   "sector": "Technology",
+   "qtype": "factual_retrieval",
+   "question": "What was Intuit's gross margin in FY2023?",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_INTU_001",
+   "company": "INTU",
+   "company_name": "Intuit",
+   "sector": "Technology",
+   "qtype": "calculation",
+   "question": "Compute Intuit's year-over-year growth in free cash flow for FY2022.",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_INTU_002",
+   "company": "INTU",
+   "company_name": "Intuit",
+   "sector": "Technology",
+   "qtype": "comparison",
+   "question": "Did Intuit's Enterprise segment grow faster than its Platform segment in FY2023?",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_INTU_003",
+   "company": "INTU",
+   "company_name": "Intuit",
+   "sector": "Technology",
+   "qtype": "multi_document_synthesis",
+   "question": "Synthesize the drivers of Intuit's total revenue across the FY2024 10-K and Q4 release.",
+   "period": "FY2024"
+  },
+  {
+   "id": "FT_INTU_004",
+   "company": "INTU",
+   "company_name": "Intuit",
+   "sector": "Technology",
+   "qtype": "causal_analysis",
+   "question": "Why did Intuit's gross margin change in FY2023, and which segment drove it?",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_INTU_005",
+   "company": "INTU",
+   "company_name": "Intuit",
+   "sector": "Technology",
+   "qtype": "factual_retrieval",
+   "question": "What was Intuit's free cash flow in FY2022?",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_INTU_006",
+   "company": "INTU",
+   "company_name": "Intuit",
+   "sector": "Technology",
+   "qtype": "calculation",
+   "question": "By what percentage did Intuit's operating income change from FY2022 to FY2023?",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_INTU_007",
+   "company": "INTU",
+   "company_name": "Intuit",
+   "sector": "Technology",
+   "qtype": "comparison",
+   "question": "Did Intuit's Enterprise segment grow faster than its Cloud segment in FY2022?",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_INTU_008",
+   "company": "INTU",
+   "company_name": "Intuit",
+   "sector": "Technology",
+   "qtype": "multi_document_synthesis",
+   "question": "How do management's FY2022 guidance and reported free cash flow for Intuit reconcile?",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_INTU_009",
+   "company": "INTU",
+   "company_name": "Intuit",
+   "sector": "Technology",
+   "qtype": "causal_analysis",
+   "question": "What explains the shift in Intuit's Subscription profitability during FY2024?",
+   "period": "FY2024"
+  },
+  {
+   "id": "FT_INTU_010",
+   "company": "INTU",
+   "company_name": "Intuit",
+   "sector": "Technology",
+   "qtype": "factual_retrieval",
+   "question": "What was Intuit's operating margin in FY2024?",
+   "period": "FY2024"
+  },
+  {
+   "id": "FT_INTU_011",
+   "company": "INTU",
+   "company_name": "Intuit",
+   "sector": "Technology",
+   "qtype": "calculation",
+   "question": "By what percentage did Intuit's operating income change from FY2023 to FY2024?",
+   "period": "FY2024"
+  },
+  {
+   "id": "FT_INTU_012",
+   "company": "INTU",
+   "company_name": "Intuit",
+   "sector": "Technology",
+   "qtype": "comparison",
+   "question": "Compare Intuit's gross margin against backlog trends in FY2023.",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_INTU_013",
+   "company": "INTU",
+   "company_name": "Intuit",
+   "sector": "Technology",
+   "qtype": "multi_document_synthesis",
+   "question": "How do management's FY2024 guidance and reported gross margin for Intuit reconcile?",
+   "period": "FY2024"
+  },
+  {
+   "id": "FT_INTU_014",
+   "company": "INTU",
+   "company_name": "Intuit",
+   "sector": "Technology",
+   "qtype": "causal_analysis",
+   "question": "What explains the shift in Intuit's Enterprise profitability during FY2023?",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_INTU_015",
+   "company": "INTU",
+   "company_name": "Intuit",
+   "sector": "Technology",
+   "qtype": "factual_retrieval",
+   "question": "What did Intuit report as free cash flow for FY2023?",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_INTU_016",
+   "company": "INTU",
+   "company_name": "Intuit",
+   "sector": "Technology",
+   "qtype": "calculation",
+   "question": "Compute Intuit's year-over-year growth in R&D expense for FY2023.",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_INTU_017",
+   "company": "INTU",
+   "company_name": "Intuit",
+   "sector": "Technology",
+   "qtype": "comparison",
+   "question": "Did Intuit's Professional Services segment grow faster than its Platform segment in FY2022?",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_INTU_018",
+   "company": "INTU",
+   "company_name": "Intuit",
+   "sector": "Technology",
+   "qtype": "multi_document_synthesis",
+   "question": "Synthesize the drivers of Intuit's gross margin across the FY2023 10-K and Q4 release.",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_INTU_019",
+   "company": "INTU",
+   "company_name": "Intuit",
+   "sector": "Technology",
+   "qtype": "causal_analysis",
+   "question": "Why did Intuit's backlog change in FY2022, and which segment drove it?",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_INTU_020",
+   "company": "INTU",
+   "company_name": "Intuit",
+   "sector": "Technology",
+   "qtype": "factual_retrieval",
+   "question": "What did Intuit report as free cash flow for FY2022?",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_INTU_021",
+   "company": "INTU",
+   "company_name": "Intuit",
+   "sector": "Technology",
+   "qtype": "calculation",
+   "question": "Compute Intuit's year-over-year growth in backlog for FY2024.",
+   "period": "FY2024"
+  },
+  {
+   "id": "FT_INTU_022",
+   "company": "INTU",
+   "company_name": "Intuit",
+   "sector": "Technology",
+   "qtype": "comparison",
+   "question": "Did Intuit's Platform segment grow faster than its Enterprise segment in FY2023?",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_INTU_023",
+   "company": "INTU",
+   "company_name": "Intuit",
+   "sector": "Technology",
+   "qtype": "multi_document_synthesis",
+   "question": "Synthesize the drivers of Intuit's R&D expense across the FY2024 10-K and Q4 release.",
+   "period": "FY2024"
+  },
+  {
+   "id": "FT_INTU_024",
+   "company": "INTU",
+   "company_name": "Intuit",
+   "sector": "Technology",
+   "qtype": "causal_analysis",
+   "question": "What explains the shift in Intuit's Platform profitability during FY2023?",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_INTU_025",
+   "company": "INTU",
+   "company_name": "Intuit",
+   "sector": "Technology",
+   "qtype": "factual_retrieval",
+   "question": "What did Intuit report as total revenue for FY2023?",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_INTU_026",
+   "company": "INTU",
+   "company_name": "Intuit",
+   "sector": "Technology",
+   "qtype": "calculation",
+   "question": "By what percentage did Intuit's total revenue change from FY2023 to FY2024?",
+   "period": "FY2024"
+  },
+  {
+   "id": "FT_INTU_027",
+   "company": "INTU",
+   "company_name": "Intuit",
+   "sector": "Technology",
+   "qtype": "comparison",
+   "question": "Compare Intuit's free cash flow against R&D expense trends in FY2024.",
+   "period": "FY2024"
+  },
+  {
+   "id": "FT_INTU_028",
+   "company": "INTU",
+   "company_name": "Intuit",
+   "sector": "Technology",
+   "qtype": "multi_document_synthesis",
+   "question": "Synthesize the drivers of Intuit's free cash flow across the FY2023 10-K and Q4 release.",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_INTU_029",
+   "company": "INTU",
+   "company_name": "Intuit",
+   "sector": "Technology",
+   "qtype": "causal_analysis",
+   "question": "What explains the shift in Intuit's Professional Services profitability during FY2022?",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_INTU_030",
+   "company": "INTU",
+   "company_name": "Intuit",
+   "sector": "Technology",
+   "qtype": "factual_retrieval",
+   "question": "What was Intuit's operating margin in FY2023?",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_INTU_031",
+   "company": "INTU",
+   "company_name": "Intuit",
+   "sector": "Technology",
+   "qtype": "calculation",
+   "question": "Compute Intuit's year-over-year growth in backlog for FY2024.",
+   "period": "FY2024"
+  },
+  {
+   "id": "FT_INTU_032",
+   "company": "INTU",
+   "company_name": "Intuit",
+   "sector": "Technology",
+   "qtype": "comparison",
+   "question": "Compare Intuit's total revenue against gross margin trends in FY2023.",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_INTU_033",
+   "company": "INTU",
+   "company_name": "Intuit",
+   "sector": "Technology",
+   "qtype": "multi_document_synthesis",
+   "question": "How do management's FY2024 guidance and reported free cash flow for Intuit reconcile?",
+   "period": "FY2024"
+  },
+  {
+   "id": "FT_INTU_034",
+   "company": "INTU",
+   "company_name": "Intuit",
+   "sector": "Technology",
+   "qtype": "causal_analysis",
+   "question": "Why did Intuit's backlog change in FY2023, and which segment drove it?",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_INTU_035",
+   "company": "INTU",
+   "company_name": "Intuit",
+   "sector": "Technology",
+   "qtype": "factual_retrieval",
+   "question": "What did Intuit report as total revenue for FY2022?",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_INTU_036",
+   "company": "INTU",
+   "company_name": "Intuit",
+   "sector": "Technology",
+   "qtype": "calculation",
+   "question": "By what percentage did Intuit's total revenue change from FY2021 to FY2022?",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_INTU_037",
+   "company": "INTU",
+   "company_name": "Intuit",
+   "sector": "Technology",
+   "qtype": "comparison",
+   "question": "Compare Intuit's free cash flow against total revenue trends in FY2024.",
+   "period": "FY2024"
+  },
+  {
+   "id": "FT_INTU_038",
+   "company": "INTU",
+   "company_name": "Intuit",
+   "sector": "Technology",
+   "qtype": "multi_document_synthesis",
+   "question": "How do management's FY2022 guidance and reported operating income for Intuit reconcile?",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_INTU_039",
+   "company": "INTU",
+   "company_name": "Intuit",
+   "sector": "Technology",
+   "qtype": "causal_analysis",
+   "question": "Why did Intuit's free cash flow change in FY2024, and which segment drove it?",
+   "period": "FY2024"
+  },
+  {
+   "id": "FT_GE_000",
+   "company": "GE",
+   "company_name": "GE Aerospace",
+   "sector": "Industrials",
+   "qtype": "factual_retrieval",
+   "question": "What was GE Aerospace's total revenue in FY2024?",
+   "period": "FY2024"
+  },
+  {
+   "id": "FT_GE_001",
+   "company": "GE",
+   "company_name": "GE Aerospace",
+   "sector": "Industrials",
+   "qtype": "calculation",
+   "question": "By what percentage did GE Aerospace's operating margin change from FY2023 to FY2024?",
+   "period": "FY2024"
+  },
+  {
+   "id": "FT_GE_002",
+   "company": "GE",
+   "company_name": "GE Aerospace",
+   "sector": "Industrials",
+   "qtype": "comparison",
+   "question": "Compare GE Aerospace's gross margin against free cash flow trends in FY2022.",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_GE_003",
+   "company": "GE",
+   "company_name": "GE Aerospace",
+   "sector": "Industrials",
+   "qtype": "multi_document_synthesis",
+   "question": "Synthesize the drivers of GE Aerospace's gross margin across the FY2023 10-K and Q4 release.",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_GE_004",
+   "company": "GE",
+   "company_name": "GE Aerospace",
+   "sector": "Industrials",
+   "qtype": "causal_analysis",
+   "question": "Why did GE Aerospace's operating margin change in FY2023, and which segment drove it?",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_GE_005",
+   "company": "GE",
+   "company_name": "GE Aerospace",
+   "sector": "Industrials",
+   "qtype": "factual_retrieval",
+   "question": "What did GE Aerospace report as operating income for FY2022?",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_GE_006",
+   "company": "GE",
+   "company_name": "GE Aerospace",
+   "sector": "Industrials",
+   "qtype": "calculation",
+   "question": "By what percentage did GE Aerospace's R&D expense change from FY2023 to FY2024?",
+   "period": "FY2024"
+  },
+  {
+   "id": "FT_GE_007",
+   "company": "GE",
+   "company_name": "GE Aerospace",
+   "sector": "Industrials",
+   "qtype": "comparison",
+   "question": "Did GE Aerospace's Services segment grow faster than its Aerospace segment in FY2024?",
+   "period": "FY2024"
+  },
+  {
+   "id": "FT_GE_008",
+   "company": "GE",
+   "company_name": "GE Aerospace",
+   "sector": "Industrials",
+   "qtype": "multi_document_synthesis",
+   "question": "Synthesize the drivers of GE Aerospace's total revenue across the FY2023 10-K and Q4 release.",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_GE_009",
+   "company": "GE",
+   "company_name": "GE Aerospace",
+   "sector": "Industrials",
+   "qtype": "causal_analysis",
+   "question": "Why did GE Aerospace's backlog change in FY2023, and which segment drove it?",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_GE_010",
+   "company": "GE",
+   "company_name": "GE Aerospace",
+   "sector": "Industrials",
+   "qtype": "factual_retrieval",
+   "question": "What did GE Aerospace report as free cash flow for FY2023?",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_GE_011",
+   "company": "GE",
+   "company_name": "GE Aerospace",
+   "sector": "Industrials",
+   "qtype": "calculation",
+   "question": "By what percentage did GE Aerospace's operating margin change from FY2023 to FY2024?",
+   "period": "FY2024"
+  },
+  {
+   "id": "FT_GE_012",
+   "company": "GE",
+   "company_name": "GE Aerospace",
+   "sector": "Industrials",
+   "qtype": "comparison",
+   "question": "Did GE Aerospace's Aerospace segment grow faster than its Automation segment in FY2023?",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_GE_013",
+   "company": "GE",
+   "company_name": "GE Aerospace",
+   "sector": "Industrials",
+   "qtype": "multi_document_synthesis",
+   "question": "How do management's FY2022 guidance and reported R&D expense for GE Aerospace reconcile?",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_GE_014",
+   "company": "GE",
+   "company_name": "GE Aerospace",
+   "sector": "Industrials",
+   "qtype": "causal_analysis",
+   "question": "Why did GE Aerospace's total revenue change in FY2022, and which segment drove it?",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_GE_015",
+   "company": "GE",
+   "company_name": "GE Aerospace",
+   "sector": "Industrials",
+   "qtype": "factual_retrieval",
+   "question": "What was GE Aerospace's R&D expense in FY2024?",
+   "period": "FY2024"
+  },
+  {
+   "id": "FT_GE_016",
+   "company": "GE",
+   "company_name": "GE Aerospace",
+   "sector": "Industrials",
+   "qtype": "calculation",
+   "question": "Compute GE Aerospace's year-over-year growth in free cash flow for FY2022.",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_GE_017",
+   "company": "GE",
+   "company_name": "GE Aerospace",
+   "sector": "Industrials",
+   "qtype": "comparison",
+   "question": "Compare GE Aerospace's operating income against R&D expense trends in FY2023.",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_GE_018",
+   "company": "GE",
+   "company_name": "GE Aerospace",
+   "sector": "Industrials",
+   "qtype": "multi_document_synthesis",
+   "question": "How do management's FY2022 guidance and reported R&D expense for GE Aerospace reconcile?",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_GE_019",
+   "company": "GE",
+   "company_name": "GE Aerospace",
+   "sector": "Industrials",
+   "qtype": "causal_analysis",
+   "question": "Why did GE Aerospace's free cash flow change in FY2024, and which segment drove it?",
+   "period": "FY2024"
+  },
+  {
+   "id": "FT_GE_020",
+   "company": "GE",
+   "company_name": "GE Aerospace",
+   "sector": "Industrials",
+   "qtype": "factual_retrieval",
+   "question": "What was GE Aerospace's operating margin in FY2024?",
+   "period": "FY2024"
+  },
+  {
+   "id": "FT_GE_021",
+   "company": "GE",
+   "company_name": "GE Aerospace",
+   "sector": "Industrials",
+   "qtype": "calculation",
+   "question": "By what percentage did GE Aerospace's total revenue change from FY2021 to FY2022?",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_GE_022",
+   "company": "GE",
+   "company_name": "GE Aerospace",
+   "sector": "Industrials",
+   "qtype": "comparison",
+   "question": "Did GE Aerospace's Services segment grow faster than its Automation segment in FY2022?",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_GE_023",
+   "company": "GE",
+   "company_name": "GE Aerospace",
+   "sector": "Industrials",
+   "qtype": "multi_document_synthesis",
+   "question": "Synthesize the drivers of GE Aerospace's operating income across the FY2022 10-K and Q4 release.",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_GE_024",
+   "company": "GE",
+   "company_name": "GE Aerospace",
+   "sector": "Industrials",
+   "qtype": "causal_analysis",
+   "question": "Why did GE Aerospace's total revenue change in FY2022, and which segment drove it?",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_GE_025",
+   "company": "GE",
+   "company_name": "GE Aerospace",
+   "sector": "Industrials",
+   "qtype": "factual_retrieval",
+   "question": "What did GE Aerospace report as operating income for FY2023?",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_GE_026",
+   "company": "GE",
+   "company_name": "GE Aerospace",
+   "sector": "Industrials",
+   "qtype": "calculation",
+   "question": "Compute GE Aerospace's year-over-year growth in total revenue for FY2022.",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_GE_027",
+   "company": "GE",
+   "company_name": "GE Aerospace",
+   "sector": "Industrials",
+   "qtype": "comparison",
+   "question": "Compare GE Aerospace's operating margin against operating income trends in FY2023.",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_GE_028",
+   "company": "GE",
+   "company_name": "GE Aerospace",
+   "sector": "Industrials",
+   "qtype": "multi_document_synthesis",
+   "question": "How do management's FY2022 guidance and reported R&D expense for GE Aerospace reconcile?",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_GE_029",
+   "company": "GE",
+   "company_name": "GE Aerospace",
+   "sector": "Industrials",
+   "qtype": "causal_analysis",
+   "question": "Why did GE Aerospace's operating margin change in FY2023, and which segment drove it?",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_GE_030",
+   "company": "GE",
+   "company_name": "GE Aerospace",
+   "sector": "Industrials",
+   "qtype": "factual_retrieval",
+   "question": "What did GE Aerospace report as R&D expense for FY2023?",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_GE_031",
+   "company": "GE",
+   "company_name": "GE Aerospace",
+   "sector": "Industrials",
+   "qtype": "calculation",
+   "question": "By what percentage did GE Aerospace's operating income change from FY2022 to FY2023?",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_GE_032",
+   "company": "GE",
+   "company_name": "GE Aerospace",
+   "sector": "Industrials",
+   "qtype": "comparison",
+   "question": "Did GE Aerospace's Energy Transition segment grow faster than its Aerospace segment in FY2023?",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_GE_033",
+   "company": "GE",
+   "company_name": "GE Aerospace",
+   "sector": "Industrials",
+   "qtype": "multi_document_synthesis",
+   "question": "How do management's FY2023 guidance and reported gross margin for GE Aerospace reconcile?",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_GE_034",
+   "company": "GE",
+   "company_name": "GE Aerospace",
+   "sector": "Industrials",
+   "qtype": "causal_analysis",
+   "question": "Why did GE Aerospace's R&D expense change in FY2022, and which segment drove it?",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_GE_035",
+   "company": "GE",
+   "company_name": "GE Aerospace",
+   "sector": "Industrials",
+   "qtype": "factual_retrieval",
+   "question": "What did GE Aerospace report as backlog for FY2023?",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_GE_036",
+   "company": "GE",
+   "company_name": "GE Aerospace",
+   "sector": "Industrials",
+   "qtype": "calculation",
+   "question": "Compute GE Aerospace's year-over-year growth in backlog for FY2024.",
+   "period": "FY2024"
+  },
+  {
+   "id": "FT_GE_037",
+   "company": "GE",
+   "company_name": "GE Aerospace",
+   "sector": "Industrials",
+   "qtype": "comparison",
+   "question": "Compare GE Aerospace's R&D expense against operating margin trends in FY2022.",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_GE_038",
+   "company": "GE",
+   "company_name": "GE Aerospace",
+   "sector": "Industrials",
+   "qtype": "multi_document_synthesis",
+   "question": "How do management's FY2024 guidance and reported total revenue for GE Aerospace reconcile?",
+   "period": "FY2024"
+  },
+  {
+   "id": "FT_GE_039",
+   "company": "GE",
+   "company_name": "GE Aerospace",
+   "sector": "Industrials",
+   "qtype": "causal_analysis",
+   "question": "Why did GE Aerospace's backlog change in FY2023, and which segment drove it?",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_EMR_000",
+   "company": "EMR",
+   "company_name": "Emerson",
+   "sector": "Industrials",
+   "qtype": "factual_retrieval",
+   "question": "What was Emerson's gross margin in FY2023?",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_EMR_001",
+   "company": "EMR",
+   "company_name": "Emerson",
+   "sector": "Industrials",
+   "qtype": "calculation",
+   "question": "By what percentage did Emerson's R&D expense change from FY2022 to FY2023?",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_EMR_002",
+   "company": "EMR",
+   "company_name": "Emerson",
+   "sector": "Industrials",
+   "qtype": "comparison",
+   "question": "Did Emerson's Construction segment grow faster than its Services segment in FY2024?",
+   "period": "FY2024"
+  },
+  {
+   "id": "FT_EMR_003",
+   "company": "EMR",
+   "company_name": "Emerson",
+   "sector": "Industrials",
+   "qtype": "multi_document_synthesis",
+   "question": "How do management's FY2024 guidance and reported operating margin for Emerson reconcile?",
+   "period": "FY2024"
+  },
+  {
+   "id": "FT_EMR_004",
+   "company": "EMR",
+   "company_name": "Emerson",
+   "sector": "Industrials",
+   "qtype": "causal_analysis",
+   "question": "What explains the shift in Emerson's Services profitability during FY2022?",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_EMR_005",
+   "company": "EMR",
+   "company_name": "Emerson",
+   "sector": "Industrials",
+   "qtype": "factual_retrieval",
+   "question": "What was Emerson's R&D expense in FY2024?",
+   "period": "FY2024"
+  },
+  {
+   "id": "FT_EMR_006",
+   "company": "EMR",
+   "company_name": "Emerson",
+   "sector": "Industrials",
+   "qtype": "calculation",
+   "question": "By what percentage did Emerson's backlog change from FY2022 to FY2023?",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_EMR_007",
+   "company": "EMR",
+   "company_name": "Emerson",
+   "sector": "Industrials",
+   "qtype": "comparison",
+   "question": "Compare Emerson's operating margin against backlog trends in FY2023.",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_EMR_008",
+   "company": "EMR",
+   "company_name": "Emerson",
+   "sector": "Industrials",
+   "qtype": "multi_document_synthesis",
+   "question": "How do management's FY2022 guidance and reported backlog for Emerson reconcile?",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_EMR_009",
+   "company": "EMR",
+   "company_name": "Emerson",
+   "sector": "Industrials",
+   "qtype": "causal_analysis",
+   "question": "Why did Emerson's free cash flow change in FY2024, and which segment drove it?",
+   "period": "FY2024"
+  },
+  {
+   "id": "FT_EMR_010",
+   "company": "EMR",
+   "company_name": "Emerson",
+   "sector": "Industrials",
+   "qtype": "factual_retrieval",
+   "question": "What did Emerson report as R&D expense for FY2022?",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_EMR_011",
+   "company": "EMR",
+   "company_name": "Emerson",
+   "sector": "Industrials",
+   "qtype": "calculation",
+   "question": "By what percentage did Emerson's backlog change from FY2022 to FY2023?",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_EMR_012",
+   "company": "EMR",
+   "company_name": "Emerson",
+   "sector": "Industrials",
+   "qtype": "comparison",
+   "question": "Compare Emerson's total revenue against gross margin trends in FY2024.",
+   "period": "FY2024"
+  },
+  {
+   "id": "FT_EMR_013",
+   "company": "EMR",
+   "company_name": "Emerson",
+   "sector": "Industrials",
+   "qtype": "multi_document_synthesis",
+   "question": "Synthesize the drivers of Emerson's gross margin across the FY2024 10-K and Q4 release.",
+   "period": "FY2024"
+  },
+  {
+   "id": "FT_EMR_014",
+   "company": "EMR",
+   "company_name": "Emerson",
+   "sector": "Industrials",
+   "qtype": "causal_analysis",
+   "question": "What explains the shift in Emerson's Automation profitability during FY2022?",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_EMR_015",
+   "company": "EMR",
+   "company_name": "Emerson",
+   "sector": "Industrials",
+   "qtype": "factual_retrieval",
+   "question": "What was Emerson's operating income in FY2023?",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_EMR_016",
+   "company": "EMR",
+   "company_name": "Emerson",
+   "sector": "Industrials",
+   "qtype": "calculation",
+   "question": "Compute Emerson's year-over-year growth in operating income for FY2022.",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_EMR_017",
+   "company": "EMR",
+   "company_name": "Emerson",
+   "sector": "Industrials",
+   "qtype": "comparison",
+   "question": "Did Emerson's Aerospace segment grow faster than its Services segment in FY2022?",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_EMR_018",
+   "company": "EMR",
+   "company_name": "Emerson",
+   "sector": "Industrials",
+   "qtype": "multi_document_synthesis",
+   "question": "Synthesize the drivers of Emerson's operating margin across the FY2023 10-K and Q4 release.",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_EMR_019",
+   "company": "EMR",
+   "company_name": "Emerson",
+   "sector": "Industrials",
+   "qtype": "causal_analysis",
+   "question": "What explains the shift in Emerson's Services profitability during FY2023?",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_EMR_020",
+   "company": "EMR",
+   "company_name": "Emerson",
+   "sector": "Industrials",
+   "qtype": "factual_retrieval",
+   "question": "What did Emerson report as R&D expense for FY2022?",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_EMR_021",
+   "company": "EMR",
+   "company_name": "Emerson",
+   "sector": "Industrials",
+   "qtype": "calculation",
+   "question": "By what percentage did Emerson's total revenue change from FY2021 to FY2022?",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_EMR_022",
+   "company": "EMR",
+   "company_name": "Emerson",
+   "sector": "Industrials",
+   "qtype": "comparison",
+   "question": "Compare Emerson's operating income against total revenue trends in FY2024.",
+   "period": "FY2024"
+  },
+  {
+   "id": "FT_EMR_023",
+   "company": "EMR",
+   "company_name": "Emerson",
+   "sector": "Industrials",
+   "qtype": "multi_document_synthesis",
+   "question": "How do management's FY2022 guidance and reported backlog for Emerson reconcile?",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_EMR_024",
+   "company": "EMR",
+   "company_name": "Emerson",
+   "sector": "Industrials",
+   "qtype": "causal_analysis",
+   "question": "What explains the shift in Emerson's Automation profitability during FY2022?",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_EMR_025",
+   "company": "EMR",
+   "company_name": "Emerson",
+   "sector": "Industrials",
+   "qtype": "factual_retrieval",
+   "question": "What was Emerson's gross margin in FY2022?",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_EMR_026",
+   "company": "EMR",
+   "company_name": "Emerson",
+   "sector": "Industrials",
+   "qtype": "calculation",
+   "question": "Compute Emerson's year-over-year growth in total revenue for FY2022.",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_EMR_027",
+   "company": "EMR",
+   "company_name": "Emerson",
+   "sector": "Industrials",
+   "qtype": "comparison",
+   "question": "Did Emerson's Automation segment grow faster than its Energy Transition segment in FY2022?",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_EMR_028",
+   "company": "EMR",
+   "company_name": "Emerson",
+   "sector": "Industrials",
+   "qtype": "multi_document_synthesis",
+   "question": "How do management's FY2024 guidance and reported operating income for Emerson reconcile?",
+   "period": "FY2024"
+  },
+  {
+   "id": "FT_EMR_029",
+   "company": "EMR",
+   "company_name": "Emerson",
+   "sector": "Industrials",
+   "qtype": "causal_analysis",
+   "question": "Why did Emerson's total revenue change in FY2022, and which segment drove it?",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_EMR_030",
+   "company": "EMR",
+   "company_name": "Emerson",
+   "sector": "Industrials",
+   "qtype": "factual_retrieval",
+   "question": "What was Emerson's total revenue in FY2022?",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_EMR_031",
+   "company": "EMR",
+   "company_name": "Emerson",
+   "sector": "Industrials",
+   "qtype": "calculation",
+   "question": "By what percentage did Emerson's gross margin change from FY2023 to FY2024?",
+   "period": "FY2024"
+  },
+  {
+   "id": "FT_EMR_032",
+   "company": "EMR",
+   "company_name": "Emerson",
+   "sector": "Industrials",
+   "qtype": "comparison",
+   "question": "Did Emerson's Energy Transition segment grow faster than its Services segment in FY2022?",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_EMR_033",
+   "company": "EMR",
+   "company_name": "Emerson",
+   "sector": "Industrials",
+   "qtype": "multi_document_synthesis",
+   "question": "Synthesize the drivers of Emerson's R&D expense across the FY2024 10-K and Q4 release.",
+   "period": "FY2024"
+  },
+  {
+   "id": "FT_EMR_034",
+   "company": "EMR",
+   "company_name": "Emerson",
+   "sector": "Industrials",
+   "qtype": "causal_analysis",
+   "question": "Why did Emerson's operating margin change in FY2023, and which segment drove it?",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_EMR_035",
+   "company": "EMR",
+   "company_name": "Emerson",
+   "sector": "Industrials",
+   "qtype": "factual_retrieval",
+   "question": "What was Emerson's operating margin in FY2024?",
+   "period": "FY2024"
+  },
+  {
+   "id": "FT_EMR_036",
+   "company": "EMR",
+   "company_name": "Emerson",
+   "sector": "Industrials",
+   "qtype": "calculation",
+   "question": "Compute Emerson's year-over-year growth in operating margin for FY2023.",
+   "period": "FY2023"
+  },
+  {
+   "id": "FT_EMR_037",
+   "company": "EMR",
+   "company_name": "Emerson",
+   "sector": "Industrials",
+   "qtype": "comparison",
+   "question": "Compare Emerson's free cash flow against operating income trends in FY2022.",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_EMR_038",
+   "company": "EMR",
+   "company_name": "Emerson",
+   "sector": "Industrials",
+   "qtype": "multi_document_synthesis",
+   "question": "Synthesize the drivers of Emerson's R&D expense across the FY2022 10-K and Q4 release.",
+   "period": "FY2022"
+  },
+  {
+   "id": "FT_EMR_039",
+   "company": "EMR",
+   "company_name": "Emerson",
+   "sector": "Industrials",
+   "qtype": "causal_analysis",
+   "question": "What explains the shift in Emerson's Energy Transition profitability during FY2023?",
+   "period": "FY2023"
+  }
+ ]
+}
