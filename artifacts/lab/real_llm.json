@@ -1,0 +1,463 @@
+{
+  "meta": {
+    "generated_at": "2026-12-08T11:55:19.265115+00:00",
+    "model": "llama3.2:3b",
+    "eval_seed": 1000,
+    "n_tasks": 160,
+    "pricing": "every gate call priced with the shared API cost/latency model",
+    "tau": 0.8,
+    "prompt": "structured state + the agent's own action history",
+    "complete": true
+  },
+  "conditions": {
+    "selfgate_real": {
+      "label": "LLM Self-Gate (real: llama3.2:3b)",
+      "short": "B"
+    },
+    "selfgate_sim": {
+      "label": "LLM Self-Gate (simulated)",
+      "short": "B-sim"
+    },
+    "jevgate": {
+      "label": "JEV-Gate",
+      "short": "C"
+    },
+    "jev_escalate_real": {
+      "label": "JEV + Escalation to llama3.2:3b",
+      "short": "C+"
+    }
+  },
+  "summary": {
+    "selfgate_real": {
+      "cost_usd": {
+        "mean": 0.00294265625,
+        "ci_low": 0.002774284375,
+        "ci_high": 0.0031125406249999997
+      },
+      "latency_ms": {
+        "mean": 5724.0875,
+        "ci_low": 5463.0821875,
+        "ci_high": 5979.831875
+      },
+      "steps": {
+        "mean": 1.91875,
+        "ci_low": 1.81234375,
+        "ci_high": 2.025
+      },
+      "llm_calls": {
+        "mean": 3.25,
+        "ci_low": 3.08734375,
+        "ci_high": 3.4125
+      },
+      "gate_llm_calls": {
+        "mean": 1.91875,
+        "ci_low": 1.81234375,
+        "ci_high": 2.025
+      },
+      "unnecessary_ops": {
+        "mean": 0.08125,
+        "ci_low": 0.04375,
+        "ci_high": 0.125
+      },
+      "grounding_recall": {
+        "mean": 0.17760416666666665,
+        "ci_low": 0.13333333333333333,
+        "ci_high": 0.228125
+      },
+      "grounding_precision": {
+        "mean": 0.296875,
+        "ci_low": 0.228046875,
+        "ci_high": 0.365625
+      },
+      "quality": {
+        "mean": 0.1405055902709958,
+        "ci_low": 0.09797738364308925,
+        "ci_high": 0.1872465187400333
+      },
+      "correct": {
+        "mean": 0.14375,
+        "ci_low": 0.09375,
+        "ci_high": 0.2
+      },
+      "unsupported_claims": {
+        "mean": 1.975,
+        "ci_low": 1.8125,
+        "ci_high": 2.13125
+      },
+      "in_tokens": {
+        "mean": 5562.5,
+        "ci_low": 5159.6796875,
+        "ci_high": 5962.8359375
+      },
+      "escalations": {
+        "mean": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0
+      },
+      "latency_p50": 4972.0,
+      "latency_p95": 8424.0,
+      "n_episodes": 160
+    },
+    "selfgate_sim": {
+      "cost_usd": {
+        "mean": 0.01235935,
+        "ci_low": 0.011163403750000002,
+        "ci_high": 0.013593736250000002
+      },
+      "latency_ms": {
+        "mean": 13018.255000000001,
+        "ci_low": 12140.20375,
+        "ci_high": 13910.3516875
+      },
+      "steps": {
+        "mean": 7.45625,
+        "ci_low": 6.9,
+        "ci_high": 8.00640625
+      },
+      "llm_calls": {
+        "mean": 9.9125,
+        "ci_low": 9.2,
+        "ci_high": 10.63125
+      },
+      "gate_llm_calls": {
+        "mean": 7.45625,
+        "ci_low": 6.9,
+        "ci_high": 8.00640625
+      },
+      "unnecessary_ops": {
+        "mean": 2.0125,
+        "ci_low": 1.72484375,
+        "ci_high": 2.31875
+      },
+      "grounding_recall": {
+        "mean": 0.9182291666666668,
+        "ci_low": 0.8859375,
+        "ci_high": 0.9479166666666667
+      },
+      "grounding_precision": {
+        "mean": 0.543339871933622,
+        "ci_low": 0.5038631685155123,
+        "ci_high": 0.5856000856782106
+      },
+      "quality": {
+        "mean": 0.8316708689358083,
+        "ci_low": 0.7877516634184517,
+        "ci_high": 0.8718187182802856
+      },
+      "correct": {
+        "mean": 0.83125,
+        "ci_low": 0.76875,
+        "ci_high": 0.8875
+      },
+      "unsupported_claims": {
+        "mean": 0.2375,
+        "ci_low": 0.15625,
+        "ci_high": 0.33125
+      },
+      "in_tokens": {
+        "mean": 33337.9375,
+        "ci_low": 29787.8359375,
+        "ci_high": 37021.4296875
+      },
+      "escalations": {
+        "mean": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0
+      },
+      "latency_p50": 12058.4,
+      "latency_p95": 24023.19999999999,
+      "n_episodes": 160
+    },
+    "jevgate": {
+      "cost_usd": {
+        "mean": 0.0025859062499999997,
+        "ci_low": 0.0024376937500000004,
+        "ci_high": 0.0027289429687499997
+      },
+      "latency_ms": {
+        "mean": 5433.6511918764645,
+        "ci_low": 5171.736074829417,
+        "ci_high": 5681.287939980678
+      },
+      "steps": {
+        "mean": 6.1625,
+        "ci_low": 5.6810937500000005,
+        "ci_high": 6.656406249999999
+      },
+      "llm_calls": {
+        "mean": 1.45625,
+        "ci_low": 1.38125,
+        "ci_high": 1.53125
+      },
+      "gate_llm_calls": {
+        "mean": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0
+      },
+      "unnecessary_ops": {
+        "mean": 0.125,
+        "ci_low": 0.06875,
+        "ci_high": 0.18125
+      },
+      "grounding_recall": {
+        "mean": 0.9666666666666666,
+        "ci_low": 0.9453125,
+        "ci_high": 0.9838541666666668
+      },
+      "grounding_precision": {
+        "mean": 0.64515625,
+        "ci_low": 0.6035997643849206,
+        "ci_high": 0.6893121899801586
+      },
+      "quality": {
+        "mean": 0.9120147888144003,
+        "ci_low": 0.8813248305845583,
+        "ci_high": 0.9400428219296646
+      },
+      "correct": {
+        "mean": 0.90625,
+        "ci_low": 0.8625,
+        "ci_high": 0.95
+      },
+      "unsupported_claims": {
+        "mean": 0.1125,
+        "ci_low": 0.05609375000000001,
+        "ci_high": 0.1875
+      },
+      "in_tokens": {
+        "mean": 4752.5,
+        "ci_low": 4403.0078125,
+        "ci_high": 5103.1328125
+      },
+      "escalations": {
+        "mean": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0
+      },
+      "latency_p50": 4720.112150034402,
+      "latency_p95": 7809.143809884787,
+      "n_episodes": 160
+    },
+    "jev_escalate_real": {
+      "cost_usd": {
+        "mean": 0.0028530624999999997,
+        "ci_low": 0.0026572765625,
+        "ci_high": 0.00304138125
+      },
+      "latency_ms": {
+        "mean": 5566.57260625216,
+        "ci_low": 5293.2639720675525,
+        "ci_high": 5823.516523436918
+      },
+      "steps": {
+        "mean": 5.80625,
+        "ci_low": 5.31875,
+        "ci_high": 6.306406249999999
+      },
+      "llm_calls": {
+        "mean": 1.725,
+        "ci_low": 1.61875,
+        "ci_high": 1.83125
+      },
+      "gate_llm_calls": {
+        "mean": 0.275,
+        "ci_low": 0.20625,
+        "ci_high": 0.3501562499999991
+      },
+      "unnecessary_ops": {
+        "mean": 0.075,
+        "ci_low": 0.0375,
+        "ci_high": 0.125
+      },
+      "grounding_recall": {
+        "mean": 0.9182291666666667,
+        "ci_low": 0.8807291666666666,
+        "ci_high": 0.9520833333333332
+      },
+      "grounding_precision": {
+        "mean": 0.6269866071428571,
+        "ci_low": 0.5799125124007937,
+        "ci_high": 0.6725798611111111
+      },
+      "quality": {
+        "mean": 0.8631908895094871,
+        "ci_low": 0.821067025930257,
+        "ci_high": 0.9019569892761319
+      },
+      "correct": {
+        "mean": 0.85,
+        "ci_low": 0.79375,
+        "ci_high": 0.9
+      },
+      "unsupported_claims": {
+        "mean": 0.25625,
+        "ci_low": 0.15,
+        "ci_high": 0.3875
+      },
+      "in_tokens": {
+        "mean": 5564.375,
+        "ci_low": 5056.1484375,
+        "ci_high": 6058.023437499999
+      },
+      "escalations": {
+        "mean": 0.275,
+        "ci_low": 0.20625,
+        "ci_high": 0.3501562499999991
+      },
+      "latency_p50": 4822.992999967188,
+      "latency_p95": 7978.254080057261,
+      "n_episodes": 160
+    }
+  },
+  "hypotheses": [
+    {
+      "id": "H1",
+      "title": "Fewer unnecessary operations",
+      "metric": "unnecessary_ops",
+      "result": {
+        "mean_a": 0.08125,
+        "mean_b": 0.125,
+        "diff": 0.04375,
+        "ci_low": -0.01875,
+        "ci_high": 0.10625,
+        "rel_change": 0.5384615384615384,
+        "p_value": 0.763905969293301,
+        "cohens_dz": 0.11101536623991261,
+        "n": 160
+      },
+      "supported": false
+    },
+    {
+      "id": "H2",
+      "title": "Lower end-to-end latency",
+      "metric": "latency_ms",
+      "result": {
+        "mean_a": 5724.0875,
+        "mean_b": 5433.6511918764645,
+        "diff": -290.4363081235351,
+        "ci_low": -570.553063690494,
+        "ci_high": -16.946981960455734,
+        "rel_change": -0.05073932013155549,
+        "p_value": 0.00021050276447816903,
+        "cohens_dz": -0.15960572938650358,
+        "n": 160
+      },
+      "supported": true
+    },
+    {
+      "id": "H3",
+      "title": "Lower cost per query",
+      "metric": "cost_usd",
+      "result": {
+        "mean_a": 0.00294265625,
+        "mean_b": 0.0025859062499999997,
+        "diff": -0.00035674999999999997,
+        "ci_low": -0.0005349898437499999,
+        "ci_high": -0.00017649921874999996,
+        "rel_change": -0.12123400414166621,
+        "p_value": 3.373644139098245e-05,
+        "cohens_dz": -0.30285093786925193,
+        "n": 160
+      },
+      "supported": true
+    },
+    {
+      "id": "H4",
+      "title": "Grounding holds (non-inferior)",
+      "metric": "grounding_recall",
+      "result": {
+        "mean_a": 0.17760416666666665,
+        "mean_b": 0.9666666666666666,
+        "diff": 0.7890625,
+        "ci_low": 0.7375,
+        "ci_high": 0.8390625,
+        "rel_change": 4.442815249266863,
+        "p_value": 4.132856674417106e-29,
+        "cohens_dz": 2.407340108320568,
+        "n": 160
+      },
+      "supported": true
+    },
+    {
+      "id": "H5",
+      "title": "Answer quality holds (non-inferior)",
+      "metric": "quality",
+      "result": {
+        "mean_a": 0.1405055902709958,
+        "mean_b": 0.9120147888144003,
+        "diff": 0.7715091985434046,
+        "ci_low": 0.7194994342551798,
+        "ci_high": 0.8188201804789219,
+        "rel_change": 5.490950196752885,
+        "p_value": 9.392605651329526e-28,
+        "cohens_dz": 2.3860482663403104,
+        "n": 160
+      },
+      "supported": true
+    }
+  ],
+  "sim_vs_real": {
+    "quality": {
+      "mean_a": 0.8316708689358083,
+      "mean_b": 0.1405055902709958,
+      "diff": -0.6911652786648125,
+      "ci_low": -0.7444691149074681,
+      "ci_high": -0.6339902324583931,
+      "rel_change": -0.8310562561235499,
+      "p_value": 4.300683028285328e-27,
+      "cohens_dz": -1.950673494506555,
+      "n": 160
+    },
+    "correct": {
+      "mean_a": 0.83125,
+      "mean_b": 0.14375,
+      "diff": -0.6875,
+      "ci_low": -0.75625,
+      "ci_high": -0.6125,
+      "rel_change": -0.8270676691729323,
+      "p_value": 4.1178899462603215e-25,
+      "cohens_dz": -1.4785973082621244,
+      "n": 160
+    },
+    "unnecessary_ops": {
+      "mean_a": 2.0125,
+      "mean_b": 0.08125,
+      "diff": -1.93125,
+      "ci_low": -2.25,
+      "ci_high": -1.61875,
+      "rel_change": -0.9596273291925465,
+      "p_value": 4.59848719359651e-24,
+      "cohens_dz": -0.9579412634555395,
+      "n": 160
+    },
+    "steps": {
+      "mean_a": 7.45625,
+      "mean_b": 1.91875,
+      "diff": -5.5375,
+      "ci_low": -6.0875,
+      "ci_high": -4.99375,
+      "rel_change": -0.7426655490360435,
+      "p_value": 6.058223549768353e-28,
+      "cohens_dz": -1.5259745705187788,
+      "n": 160
+    },
+    "cost_usd": {
+      "mean_a": 0.01235935,
+      "mean_b": 0.00294265625,
+      "diff": -0.00941669375,
+      "ci_low": -0.010619556718750001,
+      "ci_high": -0.008256062343749999,
+      "rel_change": -0.7619084943787497,
+      "p_value": 1.252591521540113e-27,
+      "cohens_dz": -1.2092132386161962,
+      "n": 160
+    }
+  },
+  "llm_calls": {
+    "measured_calls_this_run": 348,
+    "measured_ms_mean": 5015.482333909095,
+    "measured_ms_p95": 5899.593010017997,
+    "parse_failures": 0,
+    "escalated_calls": 44
+  }
+}

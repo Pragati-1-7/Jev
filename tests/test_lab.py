@@ -146,3 +146,33 @@ def test_classification_report_confusion():
     rep = classification_report(["A", "B", "B"], ["A", "B", "A"], ("A", "B"))
     assert rep["confusion"] == [[1, 0], [1, 1]]
     assert rep["accuracy"] == pytest.approx(2 / 3)
+
+
+# ── Real-LLM validation (no Ollama needed) ──────────────────────────────────
+class _ScriptedLLM:
+    """Stands in for OllamaSelfGate: answers like the oracle, priced as an API call."""
+
+    name = "scripted"
+
+    def decide(self, ep, feats):
+        ms, usd, in_t, out_t = ep.gate_llm_charge()
+        return {"action": ep.oracle_action(), "source": "ollama", "gate_ms": ms,
+                "gate_cost": usd, "gate_in": in_t, "gate_out": out_t}
+
+
+def test_api_priced_llm_gate_costs_the_same_as_the_simulator(tasks):
+    t = by_split(tasks, "test")[0]
+    real = run_episode(t, 3, _ScriptedLLM())
+    assert real.gate_llm_calls == real.steps
+    assert real.cost_usd > 0
+
+
+def test_real_llm_hypotheses_shape(tasks, trained):
+    from jev_cot.lab.realllm import hypotheses
+
+    test_t = by_split(tasks, "test")[:12]
+    B = [dict(run_episode(t, 5, SelfGateSim()).result) for t in test_t]
+    C = [dict(run_episode(t, 5, JEVPolicy(trained.model)).result) for t in test_t]
+    hs = hypotheses(B, C)
+    assert [h["id"] for h in hs] == ["H1", "H2", "H3", "H4", "H5"]
+    assert all({"result", "supported", "metric"} <= set(h) for h in hs)

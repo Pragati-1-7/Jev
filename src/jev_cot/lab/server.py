@@ -70,6 +70,9 @@ def load_artifacts() -> None:
         seed = S.results["meta"]["seed"]
         per_company = 16 if S.results["meta"].get("quick") else 40
         S.tasks = {t.id: t for t in generate_tasks(seed=seed, per_company=per_company)}
+        real = ARTIFACTS / "real_llm.json"
+        if real.exists():  # optional: written by `jev-lab-real`
+            S.results["real_llm"] = json.loads(real.read_text(encoding="utf-8"))
     if (ARTIFACTS / "jev_model" / "meta.json").exists():
         S.model = LabJEV.load(ARTIFACTS / "jev_model")
 

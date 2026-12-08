@@ -126,14 +126,30 @@ class OllamaSelfGate:
 
     name = "ollama"
 
-    def __init__(self, model: str, host: str = "http://localhost:11434", timeout: float = 60.0):
+    def __init__(
+        self,
+        model: str,
+        host: str = "http://localhost:11434",
+        timeout: float = 60.0,
+        charge: str = "measured",
+    ):
+        """
+        ``charge="measured"`` books the wall-clock time of the local call (Live Race).
+        ``charge="api"`` books the same priced API call as :class:`SelfGateSim`, so a
+        benchmark run differs from the simulator only in the decisions taken; the
+        measured local time is still recorded in ``measured_ms``.
+        """
         self.model = model
         self.host = host.rstrip("/")
         self.timeout = timeout
+        self.charge = charge
         self.parse_failures = 0
+        self.calls = 0
+        self.measured_ms: list[float] = []
 
     def prompt(self, ep: Episode, feats: dict[str, float]) -> str:
         state = {k: feats[k] for k in feats if k != "context_ktokens"}
+        history = ", ".join(s.action for s in ep.log) or "none yet"
         return (
             "You control an equity-research agent that answers a question from company filings.\n"
             "Choose the single best next action:\n"
@@ -143,6 +159,7 @@ class OllamaSelfGate:
             "- CONTINUE: think more without gathering any new information\n"
             "- STOP: write the final answer now (when the evidence is sufficient)\n"
             f"Question: {ep.task.question}\n"
+            f"Actions taken so far: {history}\n"
             f"Current state: {json.dumps(state)}\n"
             "coverage_signal estimates the fraction of required evidence already found (1.0 = all).\n"  # noqa: E501
             "Answer with one word: RETRIEVE, COMPUTE, BRANCH, CONTINUE or STOP."
@@ -166,6 +183,8 @@ class OllamaSelfGate:
         resp.raise_for_status()
         data = resp.json()
         ms = (time.perf_counter() - t0) * 1000.0
+        self.calls += 1
+        self.measured_ms.append(ms)
         text = str(data.get("response", "")).upper()
         match = re.search(r"\b(RETRIEVE|COMPUTE|BRANCH|CONTINUE|STOP)\b", text)
         if match:
@@ -173,6 +192,17 @@ class OllamaSelfGate:
         else:
             self.parse_failures += 1
             action = "CONTINUE"
+        if self.charge == "api":
+            api_ms, api_usd, api_in, api_out = ep.gate_llm_charge()
+            return {
+                "action": action,
+                "source": "ollama",
+                "gate_ms": api_ms,
+                "gate_cost": api_usd,
+                "gate_in": api_in,
+                "gate_out": api_out,
+                "raw": text.strip()[:40],
+            }
         in_t = int(data.get("prompt_eval_count") or len(prompt) // 4)
         out_t = int(data.get("eval_count") or 4)
         from jev_cot.lab.env import PRICE_IN_PER_TOKEN, PRICE_OUT_PER_TOKEN

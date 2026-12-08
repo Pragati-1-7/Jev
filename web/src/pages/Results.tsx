@@ -16,7 +16,7 @@ import {
 } from 'recharts'
 import { useLab } from '../App'
 import { Badge, Card, CardHeader, ChartTooltip, Explainer, Legend, PageHeader, Segmented } from '../components/ui'
-import { ACTION_COLORS, COND_COLORS, fmt, QTYPE_LABEL } from '../lib/lib'
+import { ACTION_COLORS, COND_COLORS, fmt, pval, QTYPE_LABEL } from '../lib/lib'
 
 const ORDER = ['vanilla', 'selfgate', 'jevgate', 'jev_escalate', 'oracle']
 
@@ -94,7 +94,139 @@ export default function ResultsPage() {
       </div>
 
       <HypothesisTable />
+
+      {r.real_llm && (
+        <div className="mt-6">
+          <RealLLM />
+        </div>
+      )}
     </div>
+  )
+}
+
+const REAL_ORDER = ['selfgate_real', 'selfgate_sim', 'jevgate', 'jev_escalate_real']
+const REAL_COLORS: Record<string, string> = {
+  selfgate_real: '#fb923c',
+  selfgate_sim: '#f5a524',
+  jevgate: '#34d399',
+  jev_escalate_real: '#38bdf8',
+}
+
+function RealLLM() {
+  const { results: r } = useLab()
+  const x = r.real_llm
+  const s = x.summary
+  const rows = [
+    { k: 'cost_usd', l: 'Cost / query', f: (v: number) => fmt.usd(v, 4) },
+    { k: 'latency_ms', l: 'Latency / query', f: fmt.ms },
+    { k: 'quality', l: 'Answer quality', f: (v: number) => v.toFixed(3) },
+    { k: 'correct', l: 'Correct answers', f: (v: number) => fmt.pct(v) },
+    { k: 'grounding_recall', l: 'Evidence recall', f: (v: number) => fmt.pct(v) },
+    { k: 'unnecessary_ops', l: 'Wasted operations', f: (v: number) => v.toFixed(2) },
+    { k: 'steps', l: 'Steps', f: (v: number) => v.toFixed(2) },
+  ]
+  const passed = x.hypotheses.filter((h: any) => h.supported).length
+  const simQ = s.selfgate_sim.quality.mean
+  const realQ = s.selfgate_real.quality.mean
+  const calls = x.llm_calls
+  return (
+    <Card>
+      <CardHeader
+        title={`Real-LLM validation · ${x.meta.model}`}
+        subtitle={`The main comparison re-run with a real local LLM deciding every step, on all ${x.meta.n_tasks} held-out test questions. ${passed} of ${x.hypotheses.length} hypotheses hold.`}
+        right={<Badge tone={passed === x.hypotheses.length ? 'good' : 'warn'}>{passed}/{x.hypotheses.length} supported</Badge>}
+      />
+      <Legend items={REAL_ORDER.map((c) => ({ label: `${x.conditions[c].short} · ${x.conditions[c].label}`, color: REAL_COLORS[c] }))} />
+      <div className="mt-3 overflow-x-auto">
+        <table className="w-full text-[12.5px]">
+          <thead>
+            <tr className="text-[11px] uppercase tracking-wider text-white/35">
+              <th className="py-2 text-left font-medium">Metric</th>
+              {REAL_ORDER.map((c) => (
+                <th key={c} className="py-2 pr-3 text-right font-medium" style={{ color: REAL_COLORS[c] }}>
+                  {x.conditions[c].short}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((m) => (
+              <tr key={m.k} className="border-t border-white/[0.05]">
+                <td className="py-2.5 text-white/75">{m.l}</td>
+                {REAL_ORDER.map((c) => (
+                  <td key={c} className={clsx('py-2.5 pr-3 text-right font-mono', c === 'jevgate' ? 'text-white' : 'text-white/55')}>
+                    {m.f(s[c][m.k].mean)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="mt-5 overflow-x-auto">
+        <table className="w-full text-[12.5px]">
+          <thead>
+            <tr className="text-left text-[11px] uppercase tracking-wider text-white/35">
+              {['', 'Hypothesis (B = real LLM, C = JEV)', 'B', 'C', 'Δ', '95% CI', 'dz', 'p', 'Verdict'].map((h) => (
+                <th key={h} className="py-2 pr-3 font-medium">
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {x.hypotheses.map((h: any) => {
+              const v = h.result
+              return (
+                <tr key={h.id} className="border-t border-white/[0.05]">
+                  <td className="py-2.5 pr-3 font-mono text-white/40">{h.id}</td>
+                  <td className="py-2.5 pr-3 text-white/85">{h.title}</td>
+                  <td className="py-2.5 pr-3 font-mono text-white/50">{num(v.mean_a)}</td>
+                  <td className="py-2.5 pr-3 font-mono text-white">{num(v.mean_b)}</td>
+                  <td className="py-2.5 pr-3 font-mono text-white/80">{num(v.diff)}</td>
+                  <td className="py-2.5 pr-3 font-mono text-white/50">
+                    [{num(v.ci_low)}, {num(v.ci_high)}]
+                  </td>
+                  <td className="py-2.5 pr-3 font-mono text-white/50">{v.cohens_dz.toFixed(2)}</td>
+                  <td className="py-2.5 pr-3 font-mono text-white/50">{pval(v.p_value)}</td>
+                  <td className="py-2.5">
+                    <Badge tone={h.supported ? 'good' : 'bad'}>{h.supported ? 'Supported' : 'Not supported'}</Badge>
+                  </td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="mt-4 space-y-3">
+        {s.selfgate_real.steps.mean < s.jevgate.steps.mean && (
+          <Explainer>
+            <b>How this LLM fails.</b> The real {x.meta.model} stops after {s.selfgate_real.steps.mean.toFixed(1)} steps on average,
+            before gathering the evidence it needs (recall {fmt.pct(s.selfgate_real.grounding_recall.mean, 0)}). It wastes few operations
+            because it barely acts, which is why H1 does not hold, but only {fmt.pct(s.selfgate_real.correct.mean, 0)} of its answers are
+            correct against JEV's {fmt.pct(s.jevgate.correct.mean, 0)}. Escalating to a weak LLM also costs JEV quality (C+ vs C): escalation
+            only helps when the fallback model is stronger than JEV on the hard calls.
+          </Explainer>
+        )}
+        <Explainer>
+          <b>Is the simulator rigged against the LLM?</b> On the same questions the simulated LLM gate scores quality{' '}
+          {simQ.toFixed(3)} and the real {x.meta.model} scores {realQ.toFixed(3)}
+          {realQ < simQ
+            ? ', so the simulator is, if anything, kinder to the LLM than a real model is.'
+            : ', so the real model does at least as well as the simulator assumes.'}{' '}
+          Every gate call (real or simulated) is priced with the same API cost and latency model, so the conditions differ only in the
+          decisions taken.
+        </Explainer>
+        <Explainer>
+          Measured on this machine: {calls.measured_calls_this_run} real LLM decisions, mean {fmt.ms(calls.measured_ms_mean ?? 0)} each
+          (p95 {fmt.ms(calls.measured_ms_p95 ?? 0)}), against JEV's {fmt.ms(r.efficiency?.jev_decision_latency?.p50_ms ?? 0.62)}. {calls.parse_failures}{' '}
+          replies could not be parsed and counted as CONTINUE. With escalation, JEV handed {calls.escalated_calls} decisions to the real LLM.
+          One environment seed; run <code>uv run jev-lab-real</code> to reproduce.
+        </Explainer>
+      </div>
+    </Card>
   )
 }
 
@@ -322,7 +454,7 @@ function HypothesisTable() {
                         [{num(x.ci_low)}, {num(x.ci_high)}]
                       </td>
                       <td className="py-2.5 pr-3 font-mono text-white/50">{x.cohens_dz.toFixed(2)}</td>
-                      <td className="py-2.5 pr-3 font-mono text-white/50">{x.p_value < 1e-4 ? '<1e-4' : x.p_value.toFixed(4)}</td>
+                      <td className="py-2.5 pr-3 font-mono text-white/50">{pval(x.p_value)}</td>
                     </>
                   )}
                   <td className="py-2.5">
@@ -340,6 +472,19 @@ function HypothesisTable() {
           tests: JEV passes if the CI's lower bound stays above −0.05, so it may not be meaningfully worse. dz is the paired effect size
           (|dz| {'>'} 0.8 is large).
         </Explainer>
+        <Explainer>
+          <b>Why can JEV beat the LLM on quality, not just cost?</b> JEV is trained to imitate the hindsight-optimal action. The LLM
+          self-gate misreads how much evidence it has, re-retrieves to "double-check", sometimes skips a needed calculation and sometimes
+          stops early, so it both wastes steps and occasionally answers on incomplete evidence. <b>H6:</b> the raw model was already
+          well calibrated (ECE {r.hypotheses[5]?.result?.ece_raw?.toFixed(3)}); the calibration step is chosen on separate companies by
+          out-of-fold likelihood and kept as a safeguard, and both values are far below the 0.05 target.
+        </Explainer>
+        {r.real_llm && (
+          <Explainer>
+            These hypotheses use the simulated LLM gate over {r.meta.eval_seeds.length} seeds. The same tests against a <b>real</b> LLM
+            ({r.real_llm.meta.model}) are in the next section.
+          </Explainer>
+        )}
       </div>
     </Card>
   )

@@ -19,6 +19,10 @@ Optional
 - Re-run the whole experiment (~3-5 min):   .\start.ps1 -Rerun
 - Live Race with a real LLM and the Decision Lab need Ollama:
      install from https://ollama.com, then:  ollama pull llama3.2:3b
+- Real-LLM validation (re-runs the main comparison with a real local LLM as
+  the self-gate on all 160 test questions; about 1-2 hours, resumable):
+     uv run jev-lab-real --model llama3.2:3b
+  The result appears at the bottom of the Results page after a server restart.
 - Stop the server: Ctrl+C in the PowerShell window.
 
 Troubleshooting

@@ -80,5 +80,12 @@ export const fmt = {
   signedPct: (v: number, d = 1) => `${v > 0 ? '+' : ''}${(v * 100).toFixed(d)}%`,
   big: (v: number) =>
     Math.abs(v) >= 1e6 ? `${(v / 1e6).toFixed(1)}M` : Math.abs(v) >= 1e3 ? `${(v / 1e3).toFixed(1)}k` : v.toFixed(0),
-  p: (v: number) => (v < 1e-4 ? 'p < 0.0001' : `p = ${v.toFixed(4)}`),
+  p: (v: number) => `p = ${pval(v)}`,
+}
+
+/** p-values: plain to 4 dp, scientific notation below 0.001 (so 2.5e-28, not "<0.0001"). */
+export function pval(v: number): string {
+  if (!(v > 0)) return '< 1e-300'
+  if (v < 1e-3) return v.toExponential(1)
+  return v.toFixed(4)
 }
