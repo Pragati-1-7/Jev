@@ -18,8 +18,10 @@ BASE_YAML = Path(__file__).resolve().parent.parent / "configs" / "base.yaml"
 @pytest.mark.parametrize(
     ("question", "options"),
     [
-        ("Should I choose data science or product management?",
-         ("data science", "product management")),
+        (
+            "Should I choose data science or product management?",
+            ("data science", "product management"),
+        ),
         ("Should I pursue an MBA vs a master's in CS?", ("MBA", "master's in CS")),
         ("Should I choose the backend track or the ML track?", ("backend", "ML")),
         ("Python vs Rust?", ("Python", "Rust")),
@@ -137,4 +139,3 @@ def test_base_yaml_has_decision_block() -> None:
     assert cfg.decision.jev_model == "qwen3:8b"
     assert cfg.decision.n_permutations == 3
     assert cfg.decision.use_llm_router is False
-

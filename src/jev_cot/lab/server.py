@@ -14,12 +14,19 @@ Endpoints (all JSON):
     POST /api/decide              Decision Assistant (local Ollama logprob scorer)
     POST /api/experiment/run      re-run the whole experiment in the background
     GET  /api/experiment/status   progress log of that run
+    GET  /api/domains             Ask JEV knowledge bases and reference questions
+    POST /api/ask                 Ask JEV: answer a question under the JEV or LLM gate
+    GET  /api/health/live         liveness probe (process is up)
+    GET  /api/health/ready        readiness probe (model and results loaded)
+    GET  /api/version             build and model metadata
+    GET  /metrics                 Prometheus metrics
+
+Configuration comes from environment variables; see ``jev_cot.lab.ops``.
 """
 
 from __future__ import annotations
 
 import json
-import os
 import threading
 import time
 import webbrowser
@@ -29,13 +36,14 @@ from typing import Any
 import requests
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from jev_cot.lab import pipeline
 from jev_cot.lab.env import FEATURES, Episode
 from jev_cot.lab.jev import LabJEV
+from jev_cot.lab.ops import Metrics, RateLimiter, Settings, configure_logging, make_middleware
 from jev_cot.lab.policies import (
     JEVPolicy,
     OllamaSelfGate,
@@ -48,7 +56,9 @@ from jev_cot.lab.tasks import Task, generate_tasks
 ROOT = pipeline.ROOT
 ARTIFACTS = pipeline.ARTIFACTS
 WEB_DIST = ROOT / "web" / "dist"
-OLLAMA_HOST = os.environ.get("OLLAMA_HOST", "http://localhost:11434").rstrip("/")
+SETTINGS = Settings()
+OLLAMA_HOST = SETTINGS.ollama_host
+VERSION = "1.1.0"
 
 
 class _State:
@@ -75,15 +85,31 @@ def load_artifacts() -> None:
             S.results["real_llm"] = json.loads(real.read_text(encoding="utf-8"))
     if (ARTIFACTS / "jev_model" / "meta.json").exists():
         S.model = LabJEV.load(ARTIFACTS / "jev_model")
+        S.model.decide({f: 0.0 for f in S.model.features})  # warm up: first call is slow
 
 
-app = FastAPI(title="JEV Lab API", version="1.0")
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+configure_logging(SETTINGS)
+METRICS = Metrics()
+LIMITER = RateLimiter(SETTINGS.rate_limit_per_min)
+
+app = FastAPI(
+    title="JEV Lab API",
+    version=VERSION,
+    description="Calibrated control for adaptive LLM reasoning: experiment results, "
+    "live comparisons and the Ask JEV domain assistant.",
+)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=list(SETTINGS.cors_origins),
+    allow_methods=["GET", "POST"],
+    allow_headers=["*"],
+)
+app.middleware("http")(make_middleware(SETTINGS, LIMITER, METRICS))
 
 
 def ollama_status() -> dict[str, Any]:
     try:
-        r = requests.get(f"{OLLAMA_HOST}/api/tags", timeout=1.5)
+        r = requests.get(f"{OLLAMA_HOST}/api/tags", timeout=5)
         r.raise_for_status()
         models = [m["name"] for m in r.json().get("models", [])]
         return {"up": True, "host": OLLAMA_HOST, "models": models}
@@ -100,7 +126,48 @@ def health() -> dict[str, Any]:
         "generated_at": S.results["meta"]["generated_at"] if S.results else None,
         "ollama": ollama_status(),
         "experiment_running": S.running,
+        "version": VERSION,
     }
+
+
+@app.get("/api/health/live")
+def live() -> dict[str, str]:
+    return {"status": "alive"}
+
+
+@app.get("/api/health/ready", response_model=None)
+def ready() -> dict[str, Any] | JSONResponse:
+    body = {"results_ready": S.results is not None, "model_ready": S.model is not None}
+    if all(body.values()):
+        return {"status": "ready", **body}
+    return JSONResponse({"status": "not_ready", **body}, status_code=503)
+
+
+@app.get("/api/version")
+def version() -> dict[str, Any]:
+    m = S.model
+    model = (
+        None
+        if m is None
+        else {
+            "size": m.size,
+            "features": len(m.features),
+            "classes": list(m.classes),
+            "calibration": m.calibration_method,
+            "temperature": m.temperature,
+        }
+    )
+    return {
+        "service": "jev-lab",
+        "version": VERSION,
+        "model": model,
+        "experiment_generated_at": S.results["meta"]["generated_at"] if S.results else None,
+    }
+
+
+@app.get("/metrics", include_in_schema=False)
+def metrics() -> PlainTextResponse:
+    return PlainTextResponse(METRICS.prometheus(), media_type="text/plain; version=0.0.4")
 
 
 def _need_results() -> dict[str, Any]:
@@ -199,7 +266,7 @@ def predict(req: PredictRequest) -> dict[str, Any]:
 
 
 class DecideRequest(BaseModel):
-    question: str
+    question: str = Field(..., min_length=3, max_length=1000)
     model: str = "llama3.2:3b"
     n_permutations: int = Field(3, ge=1, le=6)
 
@@ -234,6 +301,47 @@ def decide(req: DecideRequest) -> dict[str, Any]:
         },
         "wall_ms": (time.perf_counter() - t0) * 1000,
     }
+
+
+@app.get("/api/domains")
+def domains() -> list[dict[str, Any]]:
+    from jev_cot.lab.domains import public_domains
+
+    return public_domains()
+
+
+class AskRequest(BaseModel):
+    question: str = Field(..., min_length=3, max_length=500)
+    domain: str = "auto"
+    gate: str = Field("jev", pattern="^(jev|llm)$")
+    model: str = "llama3.2:3b"
+    tau: float = Field(0.0, ge=0.0, le=1.0)
+
+
+@app.post("/api/ask")
+def ask_endpoint(req: AskRequest) -> dict[str, Any]:
+    """Answer a domain question under one controller (JEV or the LLM itself)."""
+    from jev_cot.lab.ask import ask
+
+    if req.gate == "jev" and S.model is None:
+        raise HTTPException(409, "The JEV model is not trained yet. Run the experiment first.")
+    METRICS.ask_gate[req.gate] += 1
+    try:
+        return ask(
+            req.question,
+            gate=req.gate,
+            jev=S.model,
+            model=req.model,
+            host=OLLAMA_HOST,
+            domain=req.domain,
+            tau=req.tau,
+        )
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    except requests.ConnectionError as exc:
+        raise HTTPException(503, "Ollama is not running. Start it with `ollama serve`.") from exc
+    except requests.RequestException as exc:
+        raise HTTPException(502, f"Ollama call failed: {exc}") from exc
 
 
 def _run_experiment(quick: bool) -> None:
@@ -296,7 +404,8 @@ def main() -> None:
     import uvicorn
 
     ap = argparse.ArgumentParser(description="JEV Lab: experiment + dashboard server")
-    ap.add_argument("--port", type=int, default=8000)
+    ap.add_argument("--host", default=SETTINGS.host)
+    ap.add_argument("--port", type=int, default=SETTINGS.port)
     ap.add_argument("--no-browser", action="store_true")
     ap.add_argument("--rerun", action="store_true", help="re-run the experiment before serving")
     args = ap.parse_args()
@@ -305,7 +414,7 @@ def main() -> None:
         load_artifacts()
     if not args.no_browser:
         threading.Timer(1.5, lambda: webbrowser.open(f"http://localhost:{args.port}")).start()
-    uvicorn.run(app, host="127.0.0.1", port=args.port, log_level="info")
+    uvicorn.run(app, host=args.host, port=args.port, log_level="info")
 
 
 if __name__ == "__main__":

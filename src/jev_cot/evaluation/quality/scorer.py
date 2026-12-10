@@ -94,6 +94,5 @@ def score_answer(
         return QualityScore(**{d: float(payload[d]) for d in _DIMENSIONS})
     except (json.JSONDecodeError, ValueError, TypeError) as exc:
         raise GateResponseParseError(
-            f"Quality judge response could not be parsed: {exc}. "
-            f"Raw response: {response.text!r}"
+            f"Quality judge response could not be parsed: {exc}. Raw response: {response.text!r}"
         ) from exc

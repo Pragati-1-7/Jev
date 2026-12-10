@@ -156,8 +156,14 @@ class _ScriptedLLM:
 
     def decide(self, ep, feats):
         ms, usd, in_t, out_t = ep.gate_llm_charge()
-        return {"action": ep.oracle_action(), "source": "ollama", "gate_ms": ms,
-                "gate_cost": usd, "gate_in": in_t, "gate_out": out_t}
+        return {
+            "action": ep.oracle_action(),
+            "source": "ollama",
+            "gate_ms": ms,
+            "gate_cost": usd,
+            "gate_in": in_t,
+            "gate_out": out_t,
+        }
 
 
 def test_api_priced_llm_gate_costs_the_same_as_the_simulator(tasks):

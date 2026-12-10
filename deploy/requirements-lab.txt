@@ -1,0 +1,15 @@
+# Runtime dependencies for the JEV Lab service only (the Docker image).
+# Versions match uv.lock. The full research stack (torch, FAISS, sentence-transformers)
+# is not needed to serve the dashboard and API, which keeps the image small.
+fastapi==0.165.2
+uvicorn[standard]==0.53.0
+numpy==2.4.6
+scipy==1.17.1
+scikit-learn==1.9.1
+xgboost==3.2.0
+requests==2.34.2
+pydantic==2.13.5
+python-dotenv==1.2.3
+pyyaml==6.0.3
+loguru==0.7.3
+jsonlines==4.0.0

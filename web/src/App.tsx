@@ -7,6 +7,7 @@ import {
   FlaskConical,
   Gauge,
   LayoutDashboard,
+  MessagesSquare,
   Scale,
   SlidersHorizontal,
   Swords,
@@ -16,6 +17,7 @@ import { createContext, useCallback, useContext, useEffect, useState } from 'rea
 import { Spinner } from './components/ui'
 import { api, type Results } from './lib/lib'
 import Ablations from './pages/Ablations'
+import AskJev from './pages/AskJev'
 import Calibration from './pages/Calibration'
 import DecisionLab from './pages/DecisionLab'
 import Explain from './pages/Explain'
@@ -47,6 +49,7 @@ const NAV = [
   { id: 'calibration', label: 'Calibration', icon: Target, group: 'Evidence' },
   { id: 'explain', label: 'Explainability', icon: Brain, group: 'Evidence' },
   { id: 'ablations', label: 'Ablations', icon: FlaskConical, group: 'Evidence' },
+  { id: 'ask', label: 'Ask JEV', icon: MessagesSquare, group: 'Playground', badge: 'NEW' },
   { id: 'decide', label: 'Decision Lab', icon: Scale, group: 'Playground' },
   { id: 'method', label: 'Methodology', icon: BookOpen, group: 'Playground' },
 ] as const
@@ -197,6 +200,7 @@ export default function App() {
                   {page === 'calibration' && <Calibration />}
                   {page === 'explain' && <Explain />}
                   {page === 'ablations' && <Ablations />}
+                  {page === 'ask' && <AskJev />}
                   {page === 'decide' && <DecisionLab />}
                   {page === 'method' && <Methodology />}
                 </motion.div>

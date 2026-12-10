@@ -27,6 +27,7 @@ dependencies = [
 [project.scripts]
 jev-lab = "jev_cot.lab.server:main"
 jev-lab-real = "jev_cot.lab.realllm:main"
+jev-lab-ask-eval = "jev_cot.lab.askeval:main"
 
 [project.optional-dependencies]
 dev = [

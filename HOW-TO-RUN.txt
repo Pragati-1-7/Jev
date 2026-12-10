@@ -23,6 +23,13 @@ Optional
   the self-gate on all 160 test questions; about 1-2 hours, resumable):
      uv run jev-lab-real --model llama3.2:3b
   The result appears at the bottom of the Results page after a server restart.
+- Ask JEV (Playground > Ask JEV) needs Ollama with a model (llama3.2:3b).
+  Benchmark it on all 20 reference questions (~11 min):
+     uv run jev-lab-ask-eval
+- With Docker instead of Python:
+     docker compose up -d
+     docker compose exec ollama ollama pull llama3.2:3b
+  then open http://localhost:8000
 - Stop the server: Ctrl+C in the PowerShell window.
 
 Troubleshooting

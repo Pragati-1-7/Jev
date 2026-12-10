@@ -1,5 +1,10 @@
 # JEV Lab: calibrated control for adaptive reasoning
 
+[![CI](https://github.com/Pragati-1-7/Jev/actions/workflows/ci.yml/badge.svg)](https://github.com/Pragati-1-7/Jev/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)
+![Tests](https://img.shields.io/badge/tests-209%20passing-brightgreen)
+![Docker](https://img.shields.io/badge/docker-ready-2496ED)
+
 > **Stop paying an LLM to decide what to do next.**
 > Adaptive chain-of-thought agents ask a frontier LLM, at *every* step, whether to retrieve, calculate,
 > branch or stop. **JEV** is a 320-tree calibrated classifier that makes that call in **0.6 ms**, explains
@@ -17,6 +22,17 @@
 <sub>480 episodes per condition (160 held-out tasks × 3 seeds) on companies never seen in training.
 All six pre-registered hypotheses are supported (paired Wilcoxon, p < 1e-4, 4,000-sample bootstrap CIs).
 Decision ECE = 0.032. Reproduce with one command, below.</sub>
+
+**On real questions, with a real LLM.** In **Ask JEV** the same local model (`llama3.2:3b`) answers each of
+20 reference questions across five domains twice, once controlling itself and once with JEV in control:
+
+| | LLM decides | **JEV decides** |
+|---|---:|---:|
+| Time per question | 23.2 s | **10.1 s** (faster on 20/20) |
+| LLM calls per question | 5.3 | **1.3** |
+| Time spent deciding | 14.7 s | **3.6 ms** |
+| Calculator used on calculation questions | 0 / 6 | **6 / 6** |
+| Fully correct answers | 75% | **85%** |
 
 ---
 
@@ -72,6 +88,7 @@ synthesizer**. The gate is the only variable.
 | **Calibration** | Reliability diagram (raw vs calibrated), confidence histogram, confusion matrix, per-action P/R/F1 |
 | **Explainability** | What-If playground (drag features, the real model re-decides with SHAP), global importance, learned policy maps |
 | **Ablations** | Imitation vs hindsight vs DAgger, model size S/M/L, feature-group ablation, learning curve, cross-sector transfer |
+| **Ask JEV** | Ask anything in Education, Healthcare, Agriculture, Finance or Climate; the same LLM answers twice (LLM in control vs JEV in control) with a side-by-side analysis of time, calls, tokens, cost, wasted steps and reference-answer match |
 | **Decision Lab** | The earlier logprob-based decision assistant, running on a local Ollama model |
 | **Methodology** | Benchmark composition, cost model, pipeline timings, limitations, one-click re-run with live logs |
 
@@ -95,6 +112,16 @@ uv run jev-lab                               # API + UI on http://localhost:8000
 uv run pytest tests/test_lab.py              # engine tests
 ```
 
+With Docker (dashboard + local LLM in one command):
+
+```bash
+docker compose up -d
+docker compose exec ollama ollama pull llama3.2:3b   # then open http://localhost:8000
+```
+
+Reproduce every number: `uv run jev-lab --rerun` (main experiment), `uv run jev-lab-real` (real-LLM gate),
+`uv run jev-lab-ask-eval` (Ask JEV benchmark).
+
 Frontend development with hot reload: `uv run jev-lab --no-browser` in one terminal, `cd web; npm run dev` in
 another (Vite proxies `/api` to port 8000).
 
@@ -109,10 +136,15 @@ src/jev_cot/lab/          ← JEV Lab (new)
   training.py               hindsight relabeling + DAgger
   stats.py                  paired bootstrap, Wilcoxon, ECE/Brier/NLL, confusion matrices
   pipeline.py               the end-to-end experiment → artifacts/lab/results.json
-  server.py                 FastAPI backend (results, race, what-if, decide, re-run)
+  realllm.py                real-LLM validation (jev-lab-real)
+  domains.py, ask.py        Ask JEV: 5 domain knowledge bases, routing, live features, tools, both gates
+  askeval.py                Ask JEV benchmark (jev-lab-ask-eval)
+  ops.py                    production layer: settings, rate limits, request IDs, metrics, headers
+  server.py                 FastAPI backend (results, race, what-if, ask, decide, probes, metrics)
 web/                      ← React 19 + Vite + Tailwind 4 + Recharts + Framer Motion dashboard
 src/jev_cot/{controller,retrieval,models,decision,...}  ← original research scaffold (FAISS retrieval, Gemini client, decision assistant)
-tests/test_lab.py         ← 16 engine tests (plus 172 pre-existing tests)
+tests/                    ← 209 tests (engine, Ask JEV, production layer, original scaffold)
+Dockerfile, docker-compose.yml, .github/  ← container, CI (lint, types, tests, dashboard, image smoke test)
 ```
 
 ## API
@@ -124,7 +156,27 @@ tests/test_lab.py         ← 16 engine tests (plus 172 pre-existing tests)
 | POST | `/api/race` | `{task_id, seed, tau, llm}` → step-by-step traces for both gates + oracle |
 | POST | `/api/predict` | `{features}` → JEV decision, calibrated probabilities, SHAP per action |
 | POST | `/api/decide` | `{question, model}` → decision assistant via local Ollama |
+| GET | `/api/domains` | Ask JEV domains and reference questions |
+| POST | `/api/ask` | `{question, domain, gate: jev\|llm, model}` → answer, steps, evidence, metrics |
 | POST | `/api/experiment/run` | Re-run the experiment in the background; poll `/api/experiment/status` |
+| GET | `/api/health/live`, `/api/health/ready`, `/api/version`, `/metrics` | Probes, version, Prometheus metrics |
+
+Full reference: [docs/API.md](docs/API.md).
+
+## Production readiness
+
+| Concern | How it is handled |
+|---|---|
+| Configuration | Environment variables only (`JEV_LAB_HOST`, `JEV_LAB_PORT`, `JEV_CORS_ORIGINS`, `JEV_RATE_LIMIT_PER_MIN`, `JEV_ADMIN_KEY`, `JEV_LOG_FORMAT`, `OLLAMA_HOST`) |
+| Abuse | Per-client rate limit on every LLM-backed endpoint (429 + `Retry-After`); optional admin key for re-runs; Pydantic validation; no `eval` anywhere |
+| Observability | `X-Request-ID` on every response and log line, JSON access logs, `Server-Timing`, Prometheus `/metrics` |
+| Health | Liveness and readiness probes; Docker `HEALTHCHECK` |
+| Security | Non-root container, security headers, configurable CORS, `SECURITY.md`, secret scanning in pre-commit |
+| Quality gates | CI on Python 3.11–3.13: Ruff, mypy, 209 tests, dashboard build, image build + container smoke test |
+| Supply chain | Locked dependencies (`uv.lock`, `package-lock.json`), Dependabot for pip, npm, Actions and Docker |
+| Stateless scaling | Model and results are read-only artifacts; run N replicas behind a load balancer |
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/OPERATIONS.md](docs/OPERATIONS.md).
 
 ## Methodology and honest limitations
 
@@ -142,5 +194,7 @@ tests/test_lab.py         ← 16 engine tests (plus 172 pre-existing tests)
 
 ## Related docs
 
+* [Architecture](docs/ARCHITECTURE.md) · [API](docs/API.md) · [Operations](docs/OPERATIONS.md) · [Pitch](docs/PITCH.md)
+* [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
 * [Decision Assistant (logprob option scoring)](docs/DECISION-ASSISTANT.md)
 * [Original research design](docs/PROJECT-OVERVIEW.md) · [Intro](docs/INTRO.md) · [Testing guide](docs/TESTING-GUIDE.md)

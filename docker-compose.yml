@@ -1,0 +1,29 @@
+# One command brings up the dashboard and a local LLM:
+#   docker compose up -d
+#   docker compose exec ollama ollama pull llama3.2:3b
+# Dashboard: http://localhost:8000
+services:
+  jev-lab:
+    build: .
+    image: jev-lab:latest
+    ports:
+      - "8000:8000"
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+      JEV_RATE_LIMIT_PER_MIN: "30"
+      JEV_CORS_ORIGINS: "http://localhost:8000"
+      # JEV_ADMIN_KEY: change-me   # protects POST /api/experiment/run
+    depends_on:
+      - ollama
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    volumes:
+      - ollama:/root/.ollama
+    ports:
+      - "11434:11434"
+    restart: unless-stopped
+
+volumes:
+  ollama:

@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import platform
 import sys
 import time
@@ -51,7 +52,7 @@ from jev_cot.lab.stats import calibration_report, classification_report, mean_ci
 from jev_cot.lab.tasks import COMPANIES, QUESTION_TYPES, SPLITS, Task, by_split, generate_tasks
 from jev_cot.lab.training import collect, train_jev
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(os.environ.get("JEV_LAB_ROOT") or Path(__file__).resolve().parents[3])
 ARTIFACTS = ROOT / "artifacts" / "lab"
 EVAL_SEEDS = [1000, 1001, 1002]
 SAFETY_TAU = 0.8  # pre-declared conservative escalation setting for condition C+
@@ -126,7 +127,7 @@ def summarize(results: list[dict[str, Any]]) -> dict[str, Any]:
 
 def distribution(results: list[dict[str, Any]], metric: str, bins: np.ndarray) -> list[int]:
     h, _ = np.histogram([r[metric] for r in results], bins=bins)
-    return h.tolist()
+    return [int(x) for x in h]
 
 
 def breakdown(results: list[dict[str, Any]], key: str) -> dict[str, dict[str, float]]:
@@ -520,8 +521,8 @@ def run(seed: int = 42, quick: bool = False) -> dict[str, Any]:
     action_mix: dict[str, dict[str, int]] = {}
     for name in ("selfgate", "jevgate", "jev_escalate", "oracle"):
         mix: dict[str, int] = defaultdict(int)
-        for t in test_t[:: max(1, len(test_t) // 60)]:
-            ep = run_episode(t, eval_seeds[0], policies[name])
+        for task in test_t[:: max(1, len(test_t) // 60)]:
+            ep = run_episode(task, eval_seeds[0], policies[name])
             for s in ep.log:
                 mix[s.action] += 1
         action_mix[name] = dict(mix)

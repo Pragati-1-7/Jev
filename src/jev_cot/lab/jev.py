@@ -113,13 +113,15 @@ class LabJEV:
 
         rng = np.random.default_rng(self.seed)
         fold = rng.integers(0, 2, size=len(y))
-        oof = {"none": [], "temperature": [], "isotonic": []}
+        oof: dict[str, list[Any]] = {"none": [], "temperature": [], "isotonic": []}
         for k in (0, 1):
             tr, te = fold != k, fold == k
             if tr.sum() < 20 or te.sum() < 20:
                 continue
             oof["none"].append(nll(raw[te], y[te]))
-            oof["temperature"].append(nll(self._temper(raw[te], fit_temperature(raw[tr], y[tr])), y[te]))  # noqa: E501
+            oof["temperature"].append(
+                nll(self._temper(raw[te], fit_temperature(raw[tr], y[tr])), y[te])
+            )  # noqa: E501
             try:
                 iso = fit_iso(X[tr], y[tr])
                 oof["isotonic"].append(nll(np.asarray(iso.predict_proba(X[te])), y[te]))
@@ -177,7 +179,7 @@ class LabJEV:
         if action not in self.classes:
             return []
         c = self.contributions(self._matrix([feats]))[0, self.classes.index(action)]
-        items = [
+        items: list[dict[str, Any]] = [
             {"feature": f, "value": float(feats[f]), "contribution": round(float(v), 4)}
             for f, v in zip(self.features, c[:-1], strict=True)
         ]

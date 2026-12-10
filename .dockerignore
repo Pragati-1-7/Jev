@@ -1,0 +1,16 @@
+.git
+.github
+.venv
+.claude
+.planning
+**/__pycache__
+**/*.pyc
+web/node_modules
+web/dist
+data
+logs
+models
+experiments
+docs
+*.zip
+.env
