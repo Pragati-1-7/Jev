@@ -2,7 +2,7 @@
 # Versions match uv.lock. The full research stack (torch, FAISS, sentence-transformers)
 # is not needed to serve the dashboard and API, which keeps the image small.
 fastapi==0.165.2
-uvicorn[standard]==0.53.0
+uvicorn[standard]==0.56.0
 numpy==2.4.6
 scipy==1.17.1
 scikit-learn==1.9.1
