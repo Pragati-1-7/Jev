@@ -9,6 +9,8 @@ Endpoints (all JSON):
     GET  /api/health              service, artifact and Ollama status
     GET  /api/results             the full experiment results
     GET  /api/tasks               held-out test tasks for the Live Race
+    POST /api/speedtest           time JEV decisions (optionally Jev OS and an LLM) on test states
+    POST /api/quick               quick text decisions (domain, needs calculator): Jev OS vs LLM
     POST /api/race                run Self-Gate vs JEV on one task, step-by-step traces
     POST /api/predict             What-If: JEV's decision + SHAP for an arbitrary state
     POST /api/decide              Decision Assistant (local Ollama logprob scorer)
@@ -58,7 +60,7 @@ ARTIFACTS = pipeline.ARTIFACTS
 WEB_DIST = ROOT / "web" / "dist"
 SETTINGS = Settings()
 OLLAMA_HOST = SETTINGS.ollama_host
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 
 
 class _State:
@@ -117,6 +119,13 @@ def ollama_status() -> dict[str, Any]:
         return {"up": False, "host": OLLAMA_HOST, "models": []}
 
 
+def _jevos_up() -> dict[str, Any]:
+    from jev_cot.lab.jevos import JEVOS_HOST, jevos_status
+
+    st = jevos_status(JEVOS_HOST, timeout=0.8)
+    return {"up": st["up"], "host": st["host"]}
+
+
 @app.get("/api/health")
 def health() -> dict[str, Any]:
     return {
@@ -125,6 +134,7 @@ def health() -> dict[str, Any]:
         "model_ready": S.model is not None,
         "generated_at": S.results["meta"]["generated_at"] if S.results else None,
         "ollama": ollama_status(),
+        "jevos": _jevos_up(),
         "experiment_running": S.running,
         "version": VERSION,
     }
@@ -301,6 +311,67 @@ def decide(req: DecideRequest) -> dict[str, Any]:
         },
         "wall_ms": (time.perf_counter() - t0) * 1000,
     }
+
+
+class SpeedRequest(BaseModel):
+    n: int = Field(1000, ge=10, le=20000)
+    llm_model: str | None = None
+    llm_runs: int = Field(5, ge=1, le=10)
+    jevos: bool = False
+    jevos_runs: int = Field(20, ge=1, le=100)
+
+
+@app.post("/api/speedtest")
+def speedtest(req: SpeedRequest) -> dict[str, Any]:
+    """Time JEV decisions on real test states, optionally next to an Ollama model's decisions."""
+    from jev_cot.lab.speed import collect_states, run_speedtest
+
+    _need_results()
+    assert S.model is not None
+    if req.llm_model and not ollama_status()["up"]:
+        raise HTTPException(503, "Ollama is not running. Start it, or run the test for JEV only.")
+    if req.jevos and not _jevos_up()["up"]:
+        raise HTTPException(503, "Jev OS is not running. Start it with .\\scripts\\start-jevos.ps1")
+    tasks = [t for t in S.tasks.values() if t.split == "test"]
+    states = collect_states(tasks, limit=400)
+    try:
+        return run_speedtest(
+            S.model,
+            states,
+            n_jev=req.n,
+            llm_model=req.llm_model,
+            llm_runs=req.llm_runs,
+            host=OLLAMA_HOST,
+            jevos_runs=req.jevos_runs if req.jevos else 0,
+            jevos_host=_jevos_up()["host"],
+        ) | {"n_states": len(states)}
+    except requests.RequestException as exc:
+        raise HTTPException(502, f"Ollama call failed: {exc}") from exc
+
+
+class QuickRequest(BaseModel):
+    jevos: bool = True
+    llm_model: str | None = None
+
+
+@app.post("/api/quick")
+def quick(req: QuickRequest) -> dict[str, Any]:
+    """Two typed decisions per Ask JEV sample question, by Jev OS and/or an LLM."""
+    from jev_cot.lab.quick import run_quick
+
+    js = _jevos_up()
+    if req.jevos and not js["up"]:
+        raise HTTPException(503, "Jev OS is not running. Start it with .\\scripts\\start-jevos.ps1")
+    if req.llm_model and not ollama_status()["up"]:
+        raise HTTPException(503, "Ollama is not running.")
+    try:
+        return run_quick(
+            jevos_host=js["host"] if req.jevos else None,
+            llm_model=req.llm_model,
+            ollama_host=OLLAMA_HOST,
+        )
+    except requests.RequestException as exc:
+        raise HTTPException(502, f"Decision call failed: {exc}") from exc
 
 
 @app.get("/api/domains")

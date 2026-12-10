@@ -200,8 +200,45 @@ _OPS: dict[type, Callable[..., float]] = {
 }
 
 
+def _emi(principal: float, annual_rate_pct: float, years: float) -> float:
+    """Monthly instalment of a loan: P r (1+r)^n / ((1+r)^n - 1), r monthly, n months."""
+    r = annual_rate_pct / 1200
+    n = max(1, round(years * 12))
+    if r == 0:
+        return principal / n
+    return principal * r * (1 + r) ** n / ((1 + r) ** n - 1)
+
+
+def _compound(principal: float, annual_rate_pct: float, years: float, per_year: float = 1) -> float:
+    """Amount after compound interest: P (1 + r/k)^(k t)."""
+    return float(principal * (1 + annual_rate_pct / 100 / per_year) ** (per_year * years))
+
+
+def _simple_interest(principal: float, annual_rate_pct: float, years: float) -> float:
+    """Simple interest earned: P r t."""
+    return principal * annual_rate_pct / 100 * years
+
+
+def _bmi(weight_kg: float, height_m: float) -> float:
+    if height_m > 3:  # given in centimetres
+        height_m /= 100
+    return weight_kg / height_m**2
+
+
+# Named formulas the calculator may call. The model (or the rule-based parser) only has to
+# supply the numbers; the formula itself is fixed and tested, which removes the most common
+# small-model error (for example using an annual rate as a monthly rate in an EMI).
+FUNCS: dict[str, Callable[..., float]] = {
+    "emi": _emi,
+    "compound": _compound,
+    "simple_interest": _simple_interest,
+    "bmi": _bmi,
+    "sqrt": math.sqrt,
+}
+
+
 def safe_eval(expr: str) -> float:
-    """Evaluate plain arithmetic only: numbers, + - * / ** and parentheses."""
+    """Evaluate arithmetic only: numbers, + - * / ** , parentheses and the FUNCS formulas."""
 
     def ev(n: ast.AST) -> float:
         if isinstance(n, ast.Expression):
@@ -210,22 +247,96 @@ def safe_eval(expr: str) -> float:
             return float(n.value)
         if isinstance(n, ast.BinOp) and type(n.op) in _OPS:
             a, b = ev(n.left), ev(n.right)
-            if isinstance(n.op, ast.Pow) and abs(b) > 100:
+            if isinstance(n.op, ast.Pow) and abs(b) > 600:
                 raise ValueError("exponent too large")
             return float(_OPS[type(n.op)](a, b))
         if isinstance(n, ast.UnaryOp) and type(n.op) in _OPS:
             return float(_OPS[type(n.op)](ev(n.operand)))
+        if (
+            isinstance(n, ast.Call)
+            and isinstance(n.func, ast.Name)
+            and n.func.id in FUNCS
+            and not n.keywords
+            and 1 <= len(n.args) <= 4
+        ):
+            return float(FUNCS[n.func.id](*(ev(a) for a in n.args)))
         raise ValueError("not plain arithmetic")
 
     return ev(ast.parse(expr, mode="eval"))
+
+
+_INDIAN_GROUPING = re.compile(r"\b\d{1,3}(?:,\d{2})*,\d{3}(?:,\d{3})*\b")
+_SCALE = {
+    "lakh": 1e5,
+    "lakhs": 1e5,
+    "lac": 1e5,
+    "lacs": 1e5,
+    "crore": 1e7,
+    "crores": 1e7,
+    "cr": 1e7,
+    "thousand": 1e3,
+    "k": 1e3,
+    "million": 1e6,
+}
+
+
+def _plain(x: float) -> str:
+    return str(int(x)) if x == int(x) else f"{x:g}"
+
+
+def normalise_amounts(text: str) -> str:
+    """'Rs 1,00,000' -> 'Rs 100000' and '5 lakh' -> '500000' so numbers are unambiguous."""
+    t = _INDIAN_GROUPING.sub(lambda m: m.group(0).replace(",", ""), text)
+    return re.sub(
+        r"(\d+(?:\.\d+)?)\s*(lakhs?|lacs?|crores?|cr|thousand|million|k)\b",
+        lambda m: _plain(float(m.group(1)) * _SCALE[m.group(2).lower()]),
+        t,
+        flags=re.IGNORECASE,
+    )
+
+
+def finance_formula(question: str) -> str | None:
+    """Rule-based expression for standard loan / interest questions, or None.
+
+    Handles EMI, compound interest and simple interest when the principal, the annual rate
+    and the duration are all stated. Deterministic, so no LLM call is needed.
+    """
+    q = normalise_amounts(question).lower()
+    rate = re.search(r"(\d+(?:\.\d+)?)\s*(?:%|percent|per cent)", q)
+    dur = re.search(r"(\d+(?:\.\d+)?)\s*(years?|yrs?|months?)\b", q)
+    if not rate or not dur:
+        return None
+    years = float(dur.group(1)) / (12 if dur.group(2).startswith("month") else 1)
+    used = {rate.span(), dur.span()}
+    amounts = [
+        float(m.group(1))
+        for m in re.finditer(r"(\d+(?:\.\d+)?)", q)
+        if not any(a <= m.start() < b for a, b in used)
+    ]
+    if not amounts or max(amounts) < 100:
+        return None
+    p, r, y = _plain(max(amounts)), _plain(float(rate.group(1))), _plain(round(years, 4))
+    if re.search(r"\b(emi|instal+ments?|monthly payment)\b", q):
+        return f"emi({p}, {r}, {y})"
+    if "simple interest" in q:
+        return f"simple_interest({p}, {r}, {y})"
+    if "compound" in q or re.search(r"\b(invest|deposit|grow|fd|fixed deposit)\b", q):
+        k = 12 if "monthly" in q else 4 if "quarterly" in q else 2 if "half-year" in q else 1
+        return f"compound({p}, {r}, {y}{'' if k == 1 else f', {k}'})"
+    return None
 
 
 def extract_expression(text: str) -> str | None:
     t = text.replace("×", "*").replace("^", "**").replace("`", "").replace("python", "")
     for line in t.splitlines():
         line = line.split("=")[0].strip().rstrip(".")
-        line = re.sub(r"(?<=\d),(?=\d{2,3}\b)", "", line)  # 1,00,000 -> 100000
-        if re.fullmatch(r"[0-9.+\-*/() eE]+", line) and re.search(r"\d", line):
+        line = _INDIAN_GROUPING.sub(lambda m: m.group(0).replace(",", ""), line)
+        names = set(re.findall(r"[a-z_]+", line))
+        if (
+            names <= {*FUNCS, "e"}
+            and re.fullmatch(r"[0-9a-z_.+\-*/(), ]+", line)
+            and re.search(r"\d", line)
+        ):
             return line
     return None
 
@@ -388,24 +499,31 @@ class Run:
 
     def compute(self) -> tuple[bool, str]:
         self.computations += 1
-        prompt = (
-            "Write ONE arithmetic expression whose value is exactly the number the question asks "
-            "for, using numbers from the question and the facts. Use + - * / ** and parentheses "
-            "only; write percentages as decimals. Reply with the expression only.\n"
-            "Example: 'How much flour gives 30 g of protein if flour is 12% protein?' "
-            "-> 30 / 0.12\n"
-            "Example: 'A pump uses 40 litres a day and each litre costs Rs 2. What is the cost "
-            "over 30 days?' -> 40 * 2 * 30\n\n"
-            f"Facts:\n{self.evidence_block(300)}\n\nQuestion: {self.question}\nExpression:"
-        )
-        text, ms = self.llm(prompt, 40)
-        self.tool_ms += ms
-        expr = extract_expression(text)
-        if not expr:
-            return False, f"Calculator: could not read an expression from '{text[:40]}'"
+        expr = finance_formula(self.question)
+        if expr is None:
+            prompt = (
+                "Write ONE arithmetic expression whose value is exactly the number the question "
+                "asks for, using numbers from the question and the facts. Use + - * / ** and "
+                "parentheses; write percentages as decimals. For loans and interest use these "
+                "functions (rate in percent per year, time in years): emi(principal, rate, years), "
+                "compound(principal, rate, years), simple_interest(principal, rate, years). "
+                "Reply with the expression only.\n"
+                "Example: 'How much flour gives 30 g of protein if flour is 12% protein?' "
+                "-> 30 / 0.12\n"
+                "Example: 'A pump uses 40 litres a day and each litre costs Rs 2. What is the cost "
+                "over 30 days?' -> 40 * 2 * 30\n"
+                "Example: 'EMI on 300000 at 9% for 3 years?' -> emi(300000, 9, 3)\n\n"
+                f"Facts:\n{self.evidence_block(300)}\n\n"
+                f"Question: {normalise_amounts(self.question)}\nExpression:"
+            )
+            text, ms = self.llm(prompt, 40)
+            self.tool_ms += ms
+            expr = extract_expression(text)
+            if not expr:
+                return False, f"Calculator: could not read an expression from '{text[:40]}'"
         try:
             val = safe_eval(expr)
-        except (ValueError, SyntaxError, ZeroDivisionError, OverflowError) as exc:
+        except (ValueError, SyntaxError, ZeroDivisionError, OverflowError, TypeError) as exc:
             return False, f"Calculator error on {expr}: {exc}"
         if abs(val - round(val)) < 1e-9:
             shown = f"{round(val):,}"
@@ -469,18 +587,44 @@ class Run:
 
     def answer(self) -> str:
         label = DOMAINS[self.domain]["label"] if self.domain else "general knowledge"
-        extra = ""
-        if self.domain == "healthcare":
-            extra = " Give general information only, not personal medical advice."
-        prompt = (
-            f"You are a careful assistant for {label}. Answer the question using the numbered "
-            "passages and cite them like [1]. Use calculator results exactly as given. If the "
-            "passages do not contain the answer, say 'The knowledge base does not cover this', "
-            f"then give a brief general answer.{extra} Answer in 2 to 4 sentences.\n\n"
-            f"Passages:\n{self.evidence_block()}\n\nQuestion: {self.question}\nAnswer:"
+        extra = (
+            " Give general information only, not personal medical advice."
+            if (self.domain == "healthcare")
+            else ""
         )
-        text, ms = self.llm(prompt, 220)
+        passages = "\n".join(f"[{i + 1}] {p.text[:400]}" for i, p in enumerate(self.evidence))
+        calc = ""
+        if self.notes:
+            calc = (
+                "\nCalculator result (already correct, use this exact number and do not redo "
+                f"the arithmetic): {self.notes[-1]}\n"
+            )
+        prompt = (
+            f"You are a careful assistant for {label}.\n\n"
+            f"Question: {self.question}\n\n"
+            f"Passages:\n{passages or '(none)'}\n{calc}\n"
+            "Write a clear answer in 2 to 4 full sentences. Start with the direct answer to the "
+            "question" + (", stating the calculator result" if self.notes else "") + ". Cite the "
+            "passages you use like [1] at the end of a sentence. If the passages do not contain "
+            "the answer, say 'The knowledge base does not cover this' and then give a brief "
+            f"general answer.{extra}\n\nAnswer:"
+        )
+        text, ms = self.llm(prompt, 320)
         self.answer_ms = ms
+        if len(re.sub(r"\[\d+\]|\W", "", text)) < 15:  # empty or citation-only reply: retry once
+            retry = (
+                f"Question: {self.question}\n{calc}\nFacts:\n{passages or '(none)'}\n\n"
+                "Answer the question in 2 or 3 plain sentences."
+                + (" Begin with the calculator result." if self.notes else "")
+                + "\nAnswer:"
+            )
+            text, ms = self.llm(retry, 320)
+            self.answer_ms += ms
+        if self.notes:
+            # Make sure the computed figure is stated even if the writer paraphrased it away.
+            value = self.notes[-1].rsplit("= ", 1)[-1]
+            if value.replace(",", "") not in text.replace(",", ""):
+                text = f"Calculated result: {value} ({self.notes[-1]}).\n\n{text}"
         return text
 
 

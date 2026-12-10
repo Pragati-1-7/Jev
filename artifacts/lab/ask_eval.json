@@ -1,168 +1,167 @@
 {
  "meta": {
-  "generated_at": "2026-12-10T19:02:49.071233+00:00",
+  "generated_at": "2026-12-10T19:51:46.090245+00:00",
   "model": "llama3.2:3b",
   "n_questions": 20,
   "repeats": 1,
-  "runtime_s": 664.4,
-  "pricing": "tokens priced at Gemini 2.5 Flash list price ($0.30/$2.50 per 1M in/out)",
-  "rescored_at": "2026-12-10T19:04:54.161881+00:00"
+  "runtime_s": 682.3,
+  "pricing": "tokens priced at Gemini 2.5 Flash list price ($0.30/$2.50 per 1M in/out)"
  },
  "summary": {
   "jev": {
-   "wall_ms": 10061.416735000603,
-   "decision_ms": 3.6314850025519263,
-   "llm_calls": 1.3,
+   "wall_ms": 10175.483825000629,
+   "decision_ms": 7.415610000680317,
+   "llm_calls": 1.25,
    "gate_llm_calls": 0.0,
-   "tokens": 329.0,
-   "est_cost_usd": 0.00026766,
+   "tokens": 346.7,
+   "est_cost_usd": 0.00026670000000000003,
    "unproductive": 0.0,
    "decisions": 2.55,
    "coverage": 0.953955,
-   "ref_score": 0.9458333333333334,
-   "fully_correct": 0.85,
+   "ref_score": 0.9583333333333334,
+   "fully_correct": 0.9,
    "calc_used_on_calc_qs": 1.0,
-   "wall_ms_p50": 8551.238800002466
+   "wall_ms_p50": 9535.016050002014
   },
   "llm": {
-   "wall_ms": 23153.52982500044,
-   "decision_ms": 14743.90910499751,
-   "llm_calls": 5.3,
-   "gate_llm_calls": 4.3,
-   "tokens": 1361.1,
-   "est_cost_usd": 0.00061326,
-   "unproductive": 2.1,
-   "decisions": 4.3,
+   "wall_ms": 23937.843730000168,
+   "decision_ms": 14598.555689999193,
+   "llm_calls": 5.25,
+   "gate_llm_calls": 4.25,
+   "tokens": 1351.95,
+   "est_cost_usd": 0.0006178850000000001,
+   "unproductive": 2.0,
+   "decisions": 4.25,
    "coverage": 0.961115,
-   "ref_score": 0.8583333333333334,
-   "fully_correct": 0.75,
+   "ref_score": 0.7666666666666667,
+   "fully_correct": 0.7,
    "calc_used_on_calc_qs": 0.0,
-   "wall_ms_p50": 22938.6258500017
+   "wall_ms_p50": 24643.096050000167
   }
  },
  "tests": {
   "wall_ms": {
-   "mean_a": 23153.52982500044,
-   "mean_b": 10061.416735000603,
-   "diff": -13092.113089999839,
-   "ci_low": -15231.419070500187,
-   "ci_high": -10766.341008374466,
-   "rel_change": -0.5654478254051524,
+   "mean_a": 23937.843730000168,
+   "mean_b": 10175.483825000629,
+   "diff": -13762.35990499954,
+   "ci_low": -16214.081022000155,
+   "ci_high": -11113.456388874856,
+   "rel_change": -0.5749206177560523,
    "p_value": 1.9073486328125e-06,
-   "cohens_dz": -2.459775045636818,
+   "cohens_dz": -2.2887572157590084,
    "n": 20
   },
   "decision_ms": {
-   "mean_a": 14743.90910499751,
-   "mean_b": 3.6314850025519263,
-   "diff": -14740.277619994959,
-   "ci_low": -16577.004563243172,
-   "ci_high": -12898.221983622307,
-   "rel_change": -0.9997536959176369,
+   "mean_a": 14598.555689999193,
+   "mean_b": 7.415610000680317,
+   "diff": -14591.140079998513,
+   "ci_low": -16224.515014748795,
+   "ci_high": -12897.409000123444,
+   "rel_change": -0.9994920312558208,
    "p_value": 1.9073486328125e-06,
-   "cohens_dz": -3.3961308263270813,
+   "cohens_dz": -3.6521267013358094,
    "n": 20
   },
   "llm_calls": {
-   "mean_a": 5.3,
-   "mean_b": 1.3,
+   "mean_a": 5.25,
+   "mean_b": 1.25,
    "diff": -4.0,
-   "ci_low": -4.601249999999999,
-   "ci_high": -3.35,
-   "rel_change": -0.7547169811320755,
-   "p_value": 8.116742516708735e-05,
-   "cohens_dz": -2.6903708365381966,
+   "ci_low": -4.55125,
+   "ci_high": -3.4,
+   "rel_change": -0.7619047619047619,
+   "p_value": 8.152026989406104e-05,
+   "cohens_dz": -2.9059326290271157,
    "n": 20
   },
   "tokens": {
-   "mean_a": 1361.1,
-   "mean_b": 329.0,
-   "diff": -1032.1,
-   "ci_low": -1240.15875,
-   "ci_high": -823.39,
-   "rel_change": -0.758283741091764,
+   "mean_a": 1351.95,
+   "mean_b": 346.7,
+   "diff": -1005.25,
+   "ci_low": -1197.355,
+   "ci_high": -809.79,
+   "rel_change": -0.7435556048670439,
    "p_value": 1.9073486328125e-06,
-   "cohens_dz": -2.1009300107594133,
+   "cohens_dz": -2.179682572332956,
    "n": 20
   },
   "est_cost_usd": {
-   "mean_a": 0.00061326,
-   "mean_b": 0.00026766,
-   "diff": -0.0003456,
-   "ci_low": -0.000410080625,
-   "ci_high": -0.00028042612499999995,
-   "rel_change": -0.5635456413266804,
+   "mean_a": 0.000617885,
+   "mean_b": 0.0002667,
+   "diff": -0.00035118499999999995,
+   "ci_low": -0.00041998587499999997,
+   "ci_high": -0.00028197162499999994,
+   "rel_change": -0.5683662817514585,
    "p_value": 1.9073486328125e-06,
-   "cohens_dz": -2.243094144627017,
+   "cohens_dz": -2.168107102480926,
    "n": 20
   },
   "unproductive": {
-   "mean_a": 2.1,
+   "mean_a": 2.0,
    "mean_b": 0.0,
-   "diff": -2.1,
-   "ci_low": -2.6,
-   "ci_high": -1.55,
+   "diff": -2.0,
+   "ci_low": -2.5,
+   "ci_high": -1.5,
    "rel_change": -1.0,
-   "p_value": 9.171651127686068e-05,
-   "cohens_dz": -1.7360958432582048,
+   "p_value": 9.96088428138741e-05,
+   "cohens_dz": -1.6475089420958282,
    "n": 20
   },
   "ref_score": {
-   "mean_a": 0.8583333333333332,
-   "mean_b": 0.9458333333333332,
-   "diff": 0.0875,
-   "ci_low": 0.0,
-   "ci_high": 0.2,
-   "rel_change": 0.10194174757281554,
-   "p_value": 0.25065329208296216,
-   "cohens_dz": 0.3542198443244076,
+   "mean_a": 0.7666666666666666,
+   "mean_b": 0.9583333333333333,
+   "diff": 0.19166666666666665,
+   "ci_low": 0.05,
+   "ci_high": 0.36666666666666664,
+   "rel_change": 0.25,
+   "p_value": 0.0768717568093825,
+   "cohens_dz": 0.5155180479354953,
    "n": 20
   }
  },
  "by_kind": {
   "Calculation": {
    "n": 6,
-   "jev_wall_ms": 14456.41459999994,
-   "jev_llm_calls": 2.0,
-   "jev_est_cost_usd": 0.00037255,
+   "jev_wall_ms": 12702.542466666879,
+   "jev_llm_calls": 1.8333333333333333,
+   "jev_est_cost_usd": 0.0003136,
    "jev_ref_score": 1.0,
-   "llm_wall_ms": 22852.615516667964,
+   "llm_wall_ms": 20498.91048333181,
    "llm_llm_calls": 4.5,
-   "llm_est_cost_usd": 0.0006308833333333333,
-   "llm_ref_score": 0.8333333333333334
+   "llm_est_cost_usd": 0.0005201333333333334,
+   "llm_ref_score": 0.5
   },
   "Comparison": {
    "n": 5,
-   "jev_wall_ms": 7742.565360000299,
+   "jev_wall_ms": 9026.336539999465,
    "jev_llm_calls": 1.0,
-   "jev_est_cost_usd": 0.00023316,
-   "jev_ref_score": 0.95,
-   "llm_wall_ms": 22807.68764000095,
+   "jev_est_cost_usd": 0.00023666,
+   "jev_ref_score": 1.0,
+   "llm_wall_ms": 25650.197580002714,
    "llm_llm_calls": 5.6,
-   "llm_est_cost_usd": 0.0005816999999999999,
-   "llm_ref_score": 0.8
+   "llm_est_cost_usd": 0.0006527,
+   "llm_ref_score": 0.9
   },
   "Factual": {
    "n": 4,
-   "jev_wall_ms": 9098.710674999893,
+   "jev_wall_ms": 8445.081725001728,
    "jev_llm_calls": 1.0,
-   "jev_est_cost_usd": 0.00020005,
+   "jev_est_cost_usd": 0.00024055000000000002,
    "jev_ref_score": 1.0,
-   "llm_wall_ms": 23367.916400000468,
-   "llm_llm_calls": 5.5,
-   "llm_est_cost_usd": 0.0006212749999999999,
+   "llm_wall_ms": 24812.410574999376,
+   "llm_llm_calls": 5.25,
+   "llm_est_cost_usd": 0.00066365,
    "llm_ref_score": 1.0
   },
   "Why": {
    "n": 5,
-   "jev_wall_ms": 7876.435520002269,
+   "jev_wall_ms": 9676.482420001412,
    "jev_llm_calls": 1.0,
-   "jev_est_cost_usd": 0.00023038,
+   "jev_est_cost_usd": 0.00026138,
    "jev_ref_score": 0.8333333333333334,
-   "llm_wall_ms": 23688.959919998888,
+   "llm_wall_ms": 25652.556300000288,
    "llm_llm_calls": 5.8,
-   "llm_est_cost_usd": 0.0006172599999999999,
-   "llm_ref_score": 0.8333333333333334
+   "llm_est_cost_usd": 0.00066376,
+   "llm_ref_score": 0.7666666666666667
   }
  },
  "domain_routing_accuracy": 1.0,
@@ -173,15 +172,15 @@
    "question": "What are the stages of the 5+3+3+4 structure in NEP 2020?",
    "repeat": 0,
    "jev": {
-    "wall_ms": 16998.327599998447,
-    "decision_ms": 3.765800007386133,
+    "wall_ms": 9641.272100001515,
+    "decision_ms": 3.6978999996790662,
     "llm_calls": 1,
     "gate_llm_calls": 0,
-    "est_cost_usd": 0.0002966,
+    "est_cost_usd": 0.0002521,
     "unproductive": 0,
     "decisions": 3,
     "coverage": 1.0,
-    "tokens": 314,
+    "tokens": 305,
     "actions": [
      "RETRIEVE",
      "RETRIEVE",
@@ -192,23 +191,21 @@
     "ref_total": 4,
     "ref_score": 1.0,
     "fully_correct": true,
-    "answer": "According to the National Education Policy (NEP) 2020, the stages of the 5+3+3+4 structure are:\n\n1. Foundational (5 years, ages 3-8)\n2. Preparatory (3 years, ages 8-11)\n3. Middle (3 years, ages 11-14)\n4. Secondary (4 years, ages 14-18) [1] and [2]"
+    "answer": "The stages of the 5+3+3+4 structure in NEP 2020 are: Foundational (5 years, ages 3-8), Preparatory (3 years, ages 8-11), Middle (3 years, ages 11-14), and Secondary (4 years, ages 14-18). [1]"
    },
    "detected_domain": "education",
    "llm": {
-    "wall_ms": 33351.32909999811,
-    "decision_ms": 23067.731999995885,
-    "llm_calls": 7,
-    "gate_llm_calls": 6,
-    "est_cost_usd": 0.0009728,
-    "unproductive": 3,
-    "decisions": 6,
+    "wall_ms": 31787.369099998614,
+    "decision_ms": 18895.021999989694,
+    "llm_calls": 6,
+    "gate_llm_calls": 5,
+    "est_cost_usd": 0.0009083,
+    "unproductive": 1,
+    "decisions": 5,
     "coverage": 1.0,
-    "tokens": 2458,
+    "tokens": 2045,
     "actions": [
      "RETRIEVE",
-     "BRANCH",
-     "BRANCH",
      "BRANCH",
      "BRANCH",
      "BRANCH",
@@ -219,7 +216,7 @@
     "ref_total": 4,
     "ref_score": 1.0,
     "fully_correct": true,
-    "answer": "According to passage [2], the 5+3+3+4 stages of the National Education Policy (NEP) 2020 structure are:\n\n1. Foundational (5 years, ages 3-8)\n2. Preparatory (3 years, ages 8-11)\n3. Middle (3 years, ages 11-14)\n4. Secondary (4 years, ages 14-18)"
+    "answer": "The 5+3+3+4 structure in NEP 2020 consists of four stages: Foundational (5 years, ages 3-8), Preparatory (3 years, ages 8-11), Middle (3 years, ages 11-14), and Secondary (4 years, ages 14-18). [2] This structure aims to provide a comprehensive education system for children from ages 3 to 18. [2] The stages are designed to cater to the diverse needs of students at different stages of their academic journey. [2]"
    }
   },
   {
@@ -228,15 +225,15 @@
    "question": "My CGPA is 8.2. What percentage is that under the CBSE conversion?",
    "repeat": 0,
    "jev": {
-    "wall_ms": 11691.828499999247,
-    "decision_ms": 4.707599997345824,
+    "wall_ms": 13624.532800000452,
+    "decision_ms": 18.814499999280088,
     "llm_calls": 2,
     "gate_llm_calls": 0,
-    "est_cost_usd": 0.0002335,
+    "est_cost_usd": 0.0002647,
     "unproductive": 0,
     "decisions": 3,
     "coverage": 0.97,
-    "tokens": 397,
+    "tokens": 501,
     "actions": [
      "RETRIEVE",
      "COMPUTE",
@@ -247,19 +244,19 @@
     "ref_total": 1,
     "ref_score": 1.0,
     "fully_correct": true,
-    "answer": "According to the passage [1], to convert CGPA to percentage, multiply the CGPA by 9.5. Therefore, multiplying 8.2 by 9.5 gives 77.9."
+    "answer": "The CBSE conversion of your CGPA of 8.2 is 77.9, as calculated by multiplying the CGPA by 9.5, as per CBSE's indicative conversion [1]."
    },
    "detected_domain": "education",
    "llm": {
-    "wall_ms": 15863.69630000263,
-    "decision_ms": 9390.116900001885,
+    "wall_ms": 15171.104599998216,
+    "decision_ms": 9492.433699997491,
     "llm_calls": 4,
     "gate_llm_calls": 3,
-    "est_cost_usd": 0.0004008,
+    "est_cost_usd": 0.0003363,
     "unproductive": 1,
     "decisions": 3,
     "coverage": 0.97,
-    "tokens": 786,
+    "tokens": 769,
     "actions": [
      "RETRIEVE",
      "BRANCH",
@@ -270,7 +267,7 @@
     "ref_total": 1,
     "ref_score": 0.0,
     "fully_correct": false,
-    "answer": "To find the percentage under the CBSE conversion, we need to multiply the CGPA by 9.5. \n\nCGPA: 8.2\nConversion: 8.2 * 9.5 = 78.1\n\nSo, the percentage under the CBSE conversion is 78.1%."
+    "answer": "Your CGPA of 8.2 can be converted to a percentage by multiplying it by 9.5, which gives you a percentage of 78.1% [1]."
    }
   },
   {
@@ -279,15 +276,15 @@
    "question": "Why is retrieval practice better than re-reading notes before an exam?",
    "repeat": 0,
    "jev": {
-    "wall_ms": 7822.530199999164,
-    "decision_ms": 4.372700001113117,
+    "wall_ms": 9428.760000002512,
+    "decision_ms": 17.16840000153752,
     "llm_calls": 1,
     "gate_llm_calls": 0,
-    "est_cost_usd": 0.0002483,
+    "est_cost_usd": 0.00025130000000000004,
     "unproductive": 0,
     "decisions": 2,
     "coverage": 0.925,
-    "tokens": 219,
+    "tokens": 229,
     "actions": [
      "BRANCH",
      "STOP"
@@ -297,19 +294,19 @@
     "ref_total": 2,
     "ref_score": 0.5,
     "fully_correct": false,
-    "answer": "According to passage [1], retrieval practice is better than re-reading notes before an exam because recalling material through self-testing improves retention more than re-reading it. This is because retrieval practice strengthens the connection between the material and the brain's memory, leading to better long-term retention. By actively recalling information, learners are more likely to remember it when needed, rather than simply re-reading it passively."
+    "answer": "Retrieval practice is better than re-reading notes before an exam because recalling material through self-testing improves retention more than re-reading it. This is because retrieval practice strengthens the connection between the material and the learner's memory, leading to better long-term retention [1]. In contrast, re-reading notes may simply re-stimulate the initial encoding of the material, without necessarily strengthening the memory connection."
    },
    "detected_domain": "education",
    "llm": {
-    "wall_ms": 16391.559699994104,
-    "decision_ms": 9307.379599995329,
+    "wall_ms": 16725.854200005415,
+    "decision_ms": 9459.26640000107,
     "llm_calls": 4,
     "gate_llm_calls": 3,
-    "est_cost_usd": 0.00044070000000000003,
+    "est_cost_usd": 0.0004362,
     "unproductive": 1,
     "decisions": 3,
     "coverage": 0.925,
-    "tokens": 787,
+    "tokens": 794,
     "actions": [
      "RETRIEVE",
      "BRANCH",
@@ -320,7 +317,7 @@
     "ref_total": 2,
     "ref_score": 0.5,
     "fully_correct": false,
-    "answer": "According to passage [1], retrieval practice is better than re-reading notes before an exam because recalling material through self-testing improves retention more than re-reading it. This is because retrieval practice strengthens the connection between the material and the brain's memory, leading to better long-term retention. By actively recalling information, learners are more likely to remember it when needed, rather than simply re-reading it passively."
+    "answer": "Retrieval practice is better than re-reading notes before an exam because recalling material through self-testing improves retention more than re-reading it. This is because retrieval practice strengthens the connection between the material and the learner's memory, leading to better long-term retention [1]. In contrast, re-reading notes may simply re-stimulate the material, without necessarily strengthening the learner's memory."
    }
   },
   {
@@ -329,15 +326,15 @@
    "question": "Compare spaced practice with cramming for long-term retention.",
    "repeat": 0,
    "jev": {
-    "wall_ms": 6677.673500002129,
-    "decision_ms": 2.725400001509115,
+    "wall_ms": 9044.108900001447,
+    "decision_ms": 2.361999999266118,
     "llm_calls": 1,
     "gate_llm_calls": 0,
-    "est_cost_usd": 0.00021050000000000002,
+    "est_cost_usd": 0.000231,
     "unproductive": 0,
     "decisions": 2,
     "coverage": 0.9571,
-    "tokens": 225,
+    "tokens": 242,
     "actions": [
      "BRANCH",
      "STOP"
@@ -347,19 +344,19 @@
     "ref_total": 2,
     "ref_score": 1.0,
     "fully_correct": true,
-    "answer": "According to passages [1] and [2], spaced practice is more effective for long-term retention than cramming. Spacing study sessions over days improves retention, while cramming the same hours into one session does not. This is because the spacing effect allows for more efficient processing and consolidation of information in the long term."
+    "answer": "Spaced practice is more effective for long-term retention than cramming, as it allows for the retrieval of material through self-testing, which improves retention more than re-reading it, and also benefits from the spacing effect, where spreading study sessions over days improves long-term retention more than cramming the same hours into one session [1] and [2]."
    },
    "detected_domain": "education",
    "llm": {
-    "wall_ms": 23099.52680000424,
-    "decision_ms": 15380.018399999244,
+    "wall_ms": 26560.544800006028,
+    "decision_ms": 16024.34920000087,
     "llm_calls": 6,
     "gate_llm_calls": 5,
-    "est_cost_usd": 0.0005882999999999999,
+    "est_cost_usd": 0.0006563000000000001,
     "unproductive": 3,
     "decisions": 5,
     "coverage": 0.9571,
-    "tokens": 1279,
+    "tokens": 1315,
     "actions": [
      "RETRIEVE",
      "BRANCH",
@@ -369,11 +366,11 @@
      "STOP"
     ],
     "used_calculator": false,
-    "ref_matched": 1,
+    "ref_matched": 2,
     "ref_total": 2,
-    "ref_score": 0.5,
-    "fully_correct": false,
-    "answer": "According to passage [1], spaced practice (spreading study sessions over days) improves long-term retention more than cramming the same hours into one session. This suggests that breaking up study sessions over time can lead to better retention. In contrast, passage [2] highlights the testing effect, which also supports the idea that spaced practice can be more effective for long-term retention."
+    "ref_score": 1.0,
+    "fully_correct": true,
+    "answer": "Spaced practice is more effective for long-term retention than cramming, as it allows for more frequent and spaced review of material, leading to improved retention over time [1]. This is because spaced practice takes advantage of the spacing effect, which suggests that reviewing material at increasingly longer intervals can strengthen memory and improve retention [1]. In contrast, cramming, which involves intense, focused study in a short period, can lead to temporary gains in knowledge but does not necessarily translate to long-term retention [1]."
    }
   },
   {
@@ -382,15 +379,15 @@
    "question": "What does WHO low-osmolarity ORS contain per litre?",
    "repeat": 0,
    "jev": {
-    "wall_ms": 7751.32979999762,
-    "decision_ms": 2.990799992403481,
+    "wall_ms": 5906.09509999922,
+    "decision_ms": 2.5139999997918494,
     "llm_calls": 1,
     "gate_llm_calls": 0,
-    "est_cost_usd": 0.0001984,
+    "est_cost_usd": 0.0002039,
     "unproductive": 0,
     "decisions": 2,
     "coverage": 1.0,
-    "tokens": 236,
+    "tokens": 247,
     "actions": [
      "RETRIEVE",
      "STOP"
@@ -400,19 +397,19 @@
     "ref_total": 4,
     "ref_score": 1.0,
     "fully_correct": true,
-    "answer": "According to passage [1], WHO low-osmolarity ORS contains the following per litre of water: 2.6 g sodium chloride, 2.9 g trisodium citrate dihydrate, 1.5 g potassium chloride and 13.5 g glucose."
+    "answer": "The World Health Organization's (WHO) low-osmolarity ORS contains 2.6 g sodium chloride, 2.9 g trisodium citrate dihydrate, 1.5 g potassium chloride, and 13.5 g glucose per litre of water [1]."
    },
    "detected_domain": "healthcare",
    "llm": {
-    "wall_ms": 13388.431600003969,
-    "decision_ms": 7042.534099993645,
+    "wall_ms": 12945.289099996444,
+    "decision_ms": 7156.49790000316,
     "llm_calls": 3,
     "gate_llm_calls": 2,
-    "est_cost_usd": 0.0003338,
+    "est_cost_usd": 0.0003393,
     "unproductive": 0,
     "decisions": 2,
     "coverage": 1.0,
-    "tokens": 636,
+    "tokens": 647,
     "actions": [
      "RETRIEVE",
      "STOP"
@@ -422,7 +419,7 @@
     "ref_total": 4,
     "ref_score": 1.0,
     "fully_correct": true,
-    "answer": "According to passage [1], WHO low-osmolarity ORS contains the following per litre of water: 2.6 g sodium chloride, 2.9 g trisodium citrate dihydrate, 1.5 g potassium chloride and 13.5 g glucose."
+    "answer": "The World Health Organization's (WHO) low-osmolarity ORS contains 2.6 g sodium chloride, 2.9 g trisodium citrate dihydrate, 1.5 g potassium chloride, and 13.5 g glucose per litre of water [1]."
    }
   },
   {
@@ -431,15 +428,15 @@
    "question": "A person weighs 70 kg and is 1.75 m tall. What is their BMI and category?",
    "repeat": 0,
    "jev": {
-    "wall_ms": 13906.0587999993,
-    "decision_ms": 5.915399997320492,
+    "wall_ms": 12473.395799999707,
+    "decision_ms": 9.199899992381688,
     "llm_calls": 2,
     "gate_llm_calls": 0,
-    "est_cost_usd": 0.0003826,
+    "est_cost_usd": 0.00030040000000000004,
     "unproductive": 0,
     "decisions": 4,
     "coverage": 0.8833,
-    "tokens": 564,
+    "tokens": 620,
     "actions": [
      "RETRIEVE",
      "RETRIEVE",
@@ -451,19 +448,19 @@
     "ref_total": 2,
     "ref_score": 1.0,
     "fully_correct": true,
-    "answer": "According to passage [1], BMI is calculated by dividing weight in kilograms by height in metres squared. Using the calculator result: 70 / (1.75 * 1.75) = 22.86. Therefore, the person's BMI is 22.86. Based on the WHO BMI categories for adults, the person's BMI falls into the normal category (18.5-24.9)."
+    "answer": "The person's BMI is 22.86. According to the World Health Organization (WHO) BMI categories for adults [1], a BMI of 22.86 falls into the normal weight category."
    },
    "detected_domain": "healthcare",
    "llm": {
-    "wall_ms": 21513.070799999696,
-    "decision_ms": 10443.353599999682,
+    "wall_ms": 19407.932999994955,
+    "decision_ms": 10420.411600003717,
     "llm_calls": 4,
     "gate_llm_calls": 3,
-    "est_cost_usd": 0.0005947999999999999,
+    "est_cost_usd": 0.0004903,
     "unproductive": 0,
     "decisions": 3,
     "coverage": 0.8833,
-    "tokens": 1000,
+    "tokens": 967,
     "actions": [
      "RETRIEVE",
      "BRANCH",
@@ -474,7 +471,7 @@
     "ref_total": 2,
     "ref_score": 1.0,
     "fully_correct": true,
-    "answer": "To calculate the BMI, we need to use the formula: BMI = weight (in kg) / height (in m)\u00b2. \n\nUsing the given values: weight = 70 kg, height = 1.75 m, we can calculate the BMI as follows: BMI = 70 kg / (1.75 m)\u00b2 = 70 kg / 3.0625 m\u00b2 = 22.86 kg/m\u00b2.\n\nAccording to the WHO BMI categories for adults, a BMI of 22.86 falls into the normal weight category, which is 18.5-24.9."
+    "answer": "The person's BMI is 22.86, which falls into the normal weight category according to the WHO BMI categories for adults [1]. This is calculated by dividing the person's weight (70 kg) by their height in metres squared (1.75 m x 1.75 m = 3.0625 m^2), resulting in a BMI of 22.86 [2]."
    }
   },
   {
@@ -483,15 +480,15 @@
    "question": "How does stage 1 hypertension differ from stage 2?",
    "repeat": 0,
    "jev": {
-    "wall_ms": 9601.272699997935,
-    "decision_ms": 2.492000006895978,
+    "wall_ms": 10815.126800000144,
+    "decision_ms": 5.6971999947563745,
     "llm_calls": 1,
     "gate_llm_calls": 0,
-    "est_cost_usd": 0.00030350000000000006,
+    "est_cost_usd": 0.000299,
     "unproductive": 0,
     "decisions": 2,
     "coverage": 0.97,
-    "tokens": 293,
+    "tokens": 300,
     "actions": [
      "BRANCH",
      "STOP"
@@ -501,19 +498,19 @@
     "ref_total": 4,
     "ref_score": 1.0,
     "fully_correct": true,
-    "answer": "According to passage [1], Stage 1 hypertension differs from Stage 2 hypertension in terms of the systolic and diastolic blood pressure ranges. Stage 1 hypertension is characterized by systolic blood pressure between 130-139 mmHg and diastolic blood pressure between 80-89 mmHg, whereas Stage 2 hypertension is characterized by systolic blood pressure 140 mmHg or higher and diastolic blood pressure 90 mmHg or higher."
+    "answer": "Stage 1 hypertension is characterized by systolic blood pressure between 130-139 mmHg or diastolic blood pressure between 80-89 mmHg, whereas stage 2 hypertension is defined by systolic blood pressure of 140 mmHg or higher or diastolic blood pressure of 90 mmHg or higher [1]. This difference in blood pressure levels is crucial for determining the appropriate treatment and management plan for individuals with hypertension [1]."
    },
    "detected_domain": "healthcare",
    "llm": {
-    "wall_ms": 22452.43350000237,
-    "decision_ms": 13920.052900008159,
+    "wall_ms": 26722.551000006206,
+    "decision_ms": 13886.962299991865,
     "llm_calls": 5,
     "gate_llm_calls": 4,
-    "est_cost_usd": 0.0005809,
+    "est_cost_usd": 0.0007039,
     "unproductive": 3,
     "decisions": 4,
     "coverage": 0.97,
-    "tokens": 1291,
+    "tokens": 1349,
     "actions": [
      "RETRIEVE",
      "BRANCH",
@@ -526,7 +523,7 @@
     "ref_total": 4,
     "ref_score": 1.0,
     "fully_correct": true,
-    "answer": "According to passage [1], Stage 1 hypertension is characterized by systolic blood pressure between 130-139 mmHg or diastolic blood pressure between 80-89 mmHg, whereas Stage 2 hypertension is characterized by systolic blood pressure 140 mmHg or higher or diastolic blood pressure 90 mmHg or higher."
+    "answer": "Stage 1 hypertension is characterized by systolic blood pressure levels between 130-139 mmHg or diastolic blood pressure levels between 80-89 mmHg, whereas stage 2 hypertension is defined by systolic blood pressure levels of 140 mmHg or higher or diastolic blood pressure levels of 90 mmHg or higher [1]. This difference in blood pressure levels is a key indicator of the severity of hypertension and guides treatment decisions. The World Health Organization (WHO) provides guidelines for managing hypertension, including recommendations for diet and physical activity [2, 3]."
    }
   },
   {
@@ -535,15 +532,15 @@
    "question": "Why is a second dose of measles vaccine recommended?",
    "repeat": 0,
    "jev": {
-    "wall_ms": 7286.933200004569,
-    "decision_ms": 2.413500005786773,
+    "wall_ms": 9202.291700006754,
+    "decision_ms": 29.48860000469722,
     "llm_calls": 1,
     "gate_llm_calls": 0,
-    "est_cost_usd": 0.00020160000000000002,
+    "est_cost_usd": 0.0002346,
     "unproductive": 0,
     "decisions": 2,
     "coverage": 0.94,
-    "tokens": 232,
+    "tokens": 254,
     "actions": [
      "BRANCH",
      "STOP"
@@ -553,19 +550,19 @@
     "ref_total": 3,
     "ref_score": 0.6666666666666666,
     "fully_correct": false,
-    "answer": "A second dose of measles vaccine is recommended because it is about 97% effective at preventing measles, compared to about 93% effectiveness with a single dose. This increased effectiveness provides better protection against the disease, especially in individuals who are not fully immune or have weakened immune systems. [1]"
+    "answer": "A second dose of measles vaccine is recommended because it significantly increases the effectiveness of the vaccine in preventing measles, with two doses being about 97% effective compared to one dose being about 93% effective [1]. This increased effectiveness is crucial in maintaining herd immunity, as measles is highly contagious and requires a high vaccination coverage rate to prevent outbreaks [1]."
    },
    "detected_domain": "healthcare",
    "llm": {
-    "wall_ms": 28350.12640000059,
-    "decision_ms": 20692.3917999884,
+    "wall_ms": 31099.331199999142,
+    "decision_ms": 20528.23160000844,
     "llm_calls": 7,
     "gate_llm_calls": 6,
-    "est_cost_usd": 0.0007103999999999999,
+    "est_cost_usd": 0.0007909,
     "unproductive": 2,
     "decisions": 6,
     "coverage": 0.97,
-    "tokens": 1818,
+    "tokens": 1859,
     "actions": [
      "RETRIEVE",
      "BRANCH",
@@ -575,11 +572,11 @@
      "STOP"
     ],
     "used_calculator": false,
-    "ref_matched": 2,
+    "ref_matched": 1,
     "ref_total": 3,
-    "ref_score": 0.6666666666666666,
+    "ref_score": 0.3333333333333333,
     "fully_correct": false,
-    "answer": "A second dose of measles vaccine is recommended because it is about 97% effective at preventing measles, compared to about 93% effectiveness with a single dose. This increased effectiveness provides better protection against the disease, especially in individuals who are not immune to measles. [1]"
+    "answer": "A second dose of measles vaccine is recommended to provide long-term immunity and to ensure herd immunity in the community, as a single dose is not sufficient to prevent the spread of the disease. This is because measles is highly contagious, and a high vaccination coverage is needed to prevent outbreaks. Two doses of measles-containing vaccine are about 97% effective at preventing measles, making it a crucial measure to protect individuals and communities. [1]"
    }
   },
   {
@@ -588,15 +585,15 @@
    "question": "How much urea is needed to supply 120 kg of nitrogen per hectare?",
    "repeat": 0,
    "jev": {
-    "wall_ms": 14909.740399998554,
-    "decision_ms": 6.971800001338124,
+    "wall_ms": 15467.907600002945,
+    "decision_ms": 5.022899997129571,
     "llm_calls": 2,
     "gate_llm_calls": 0,
-    "est_cost_usd": 0.0003692,
+    "est_cost_usd": 0.0004004,
     "unproductive": 0,
     "decisions": 4,
     "coverage": 0.9571,
-    "tokens": 578,
+    "tokens": 682,
     "actions": [
      "RETRIEVE",
      "RETRIEVE",
@@ -608,19 +605,19 @@
     "ref_total": 1,
     "ref_score": 1.0,
     "fully_correct": true,
-    "answer": "To determine the amount of urea needed to supply 120 kg of nitrogen per hectare, we can use the calculator result from passage [1]. According to the passage, 120 kg N is recommended per hectare, and the calculator result is 260.87 kg of urea. Therefore, the amount of urea needed is approximately 260.87 kg per hectare. [1]"
+    "answer": "To supply 120 kg of nitrogen per hectare, 260.87 kg of urea is needed. This calculation is based on the fact that urea contains 46% nitrogen, as stated in passage [2]. According to general recommendations for irrigated high-yielding rice in India, a soil test should override general doses, but for this specific calculation, the general recommendation is used [1]."
    },
    "detected_domain": "agriculture",
    "llm": {
-    "wall_ms": 28583.827300004486,
-    "decision_ms": 13985.786900004314,
+    "wall_ms": 22259.267300003557,
+    "decision_ms": 14129.57670000469,
     "llm_calls": 5,
     "gate_llm_calls": 4,
-    "est_cost_usd": 0.0008566000000000001,
+    "est_cost_usd": 0.0005796,
     "unproductive": 1,
     "decisions": 4,
     "coverage": 0.9786,
-    "tokens": 1462,
+    "tokens": 1360,
     "actions": [
      "RETRIEVE",
      "BRANCH",
@@ -632,7 +629,7 @@
     "ref_total": 1,
     "ref_score": 1.0,
     "fully_correct": true,
-    "answer": "To determine the amount of urea needed to supply 120 kg of nitrogen per hectare, we need to calculate the amount of nitrogen in 1 kg of urea. According to passage [2], urea contains 46% nitrogen. \n\nLet's calculate the amount of nitrogen in 1 kg of urea:\nNitrogen in 1 kg of urea = 46% of 1 kg = 0.46 kg\n\nNow, let's calculate the amount of urea needed to supply 120 kg of nitrogen per hectare:\nUrea needed = Total nitrogen required / Nitrogen in 1 kg of urea\nUrea needed = 120 kg / 0.46 kg/kg\nUrea needed \u2248 260.87 kg\n\nSo, approximately 261 kg of urea is needed to supply 120 kg of nitrogen per hectare."
+    "answer": "To supply 120 kg of nitrogen per hectare, 260 kg of urea is needed, as urea contains 46% nitrogen. This is calculated by dividing the required nitrogen amount by the nitrogen percentage in urea, which is 120 kg / 0.46 = 260 kg. [2]"
    }
   },
   {
@@ -641,37 +638,37 @@
    "question": "Which crops are kharif and which are rabi, and when are they sown?",
    "repeat": 0,
    "jev": {
-    "wall_ms": 7292.406300002767,
-    "decision_ms": 1.847200001066085,
+    "wall_ms": 8910.133199999109,
+    "decision_ms": 3.7407000054372475,
     "llm_calls": 1,
     "gate_llm_calls": 0,
-    "est_cost_usd": 0.0002106,
+    "est_cost_usd": 0.00023110000000000003,
     "unproductive": 0,
     "decisions": 2,
     "coverage": 1.0,
-    "tokens": 240,
+    "tokens": 257,
     "actions": [
      "BRANCH",
      "STOP"
     ],
     "used_calculator": false,
-    "ref_matched": 3,
+    "ref_matched": 4,
     "ref_total": 4,
-    "ref_score": 0.75,
-    "fully_correct": false,
-    "answer": "According to passage [1], Kharif crops are sown in June-July and include rice, maize, cotton, and soybean. Passage [2] does not provide information on the sowing time of these crops, but it does mention that Rabi crops are sown in October-November."
+    "ref_score": 1.0,
+    "fully_correct": true,
+    "answer": "Kharif crops are sown in June-July and harvested in September-October, while Rabi crops are sown in October-November and harvested in March-April. Kharif crops include rice, maize, cotton, and soybean, whereas Rabi crops include wheat, mustard, and gram. [1] [2]"
    },
    "detected_domain": "agriculture",
    "llm": {
-    "wall_ms": 23999.3461999984,
-    "decision_ms": 16740.05809999653,
+    "wall_ms": 27254.67429999844,
+    "decision_ms": 16928.020799990918,
     "llm_calls": 6,
     "gate_llm_calls": 5,
-    "est_cost_usd": 0.0005905999999999999,
+    "est_cost_usd": 0.0006661,
     "unproductive": 3,
     "decisions": 5,
     "coverage": 1.0,
-    "tokens": 1470,
+    "tokens": 1509,
     "actions": [
      "RETRIEVE",
      "BRANCH",
@@ -685,7 +682,7 @@
     "ref_total": 4,
     "ref_score": 0.5,
     "fully_correct": false,
-    "answer": "According to passage [1], Rabi crops are sown in October-November and harvested in March-April. On the other hand, Kharif crops are sown with the monsoon in June-July and harvested in September-October."
+    "answer": "Kharif crops are sown in June-July and harvested in September-October, while Rabi crops are sown in October-November and harvested in March-April. This distinction is based on the timing of sowing and harvesting, with Kharif crops being planted during the monsoon season and Rabi crops being planted after the harvest of Kharif crops. [2]"
    }
   },
   {
@@ -694,15 +691,15 @@
    "question": "Why does growing legumes reduce the need for nitrogen fertiliser?",
    "repeat": 0,
    "jev": {
-    "wall_ms": 6711.785200001032,
-    "decision_ms": 3.6790000085602514,
+    "wall_ms": 9806.632899999386,
+    "decision_ms": 17.980700002226513,
     "llm_calls": 1,
     "gate_llm_calls": 0,
-    "est_cost_usd": 0.0001753,
+    "est_cost_usd": 0.00025830000000000004,
     "unproductive": 0,
     "decisions": 2,
     "coverage": 0.925,
-    "tokens": 247,
+    "tokens": 289,
     "actions": [
      "BRANCH",
      "STOP"
@@ -712,19 +709,19 @@
     "ref_total": 3,
     "ref_score": 1.0,
     "fully_correct": true,
-    "answer": "According to passage [1], growing legumes reduces the need for nitrogen fertiliser because legumes, such as gram, pea, and soybean, fix atmospheric nitrogen through Rhizobium bacteria in their root nodules."
+    "answer": "Growing legumes reduces the need for nitrogen fertilizer because they have the ability to fix atmospheric nitrogen through Rhizobium bacteria in their root nodules, making it available to the plant. This process allows legumes to use nitrogen from the air, rather than relying on synthetic fertilizers. As a result, rotating with legumes can lower the amount of nitrogen fertilizer needed. [1]"
    },
    "detected_domain": "agriculture",
    "llm": {
-    "wall_ms": 25318.928499997128,
-    "decision_ms": 17828.817499997967,
+    "wall_ms": 27770.940399997926,
+    "decision_ms": 18269.09299998806,
     "llm_calls": 6,
     "gate_llm_calls": 5,
-    "est_cost_usd": 0.0006624,
+    "est_cost_usd": 0.0006929,
     "unproductive": 3,
     "decisions": 5,
     "coverage": 0.95,
-    "tokens": 1746,
+    "tokens": 1767,
     "actions": [
      "RETRIEVE",
      "BRANCH",
@@ -738,7 +735,7 @@
     "ref_total": 3,
     "ref_score": 1.0,
     "fully_correct": true,
-    "answer": "According to passage [1], growing legumes reduces the need for nitrogen fertiliser because legumes, such as gram, pea, and soybean, fix atmospheric nitrogen through Rhizobium bacteria in their root nodules."
+    "answer": "Growing legumes reduces the need for nitrogen fertilizer because they have the ability to fix atmospheric nitrogen through Rhizobium bacteria in their root nodules, making the nitrogen available to the plant and reducing the need for synthetic fertilizers. This process is specifically mentioned in passage [1]."
    }
   },
   {
@@ -747,15 +744,15 @@
    "question": "How much water can drip irrigation save compared with flood irrigation?",
    "repeat": 0,
    "jev": {
-    "wall_ms": 6742.501900000207,
-    "decision_ms": 2.760900002613198,
+    "wall_ms": 8163.095799995062,
+    "decision_ms": 5.546600004890934,
     "llm_calls": 1,
     "gate_llm_calls": 0,
-    "est_cost_usd": 0.0001931,
+    "est_cost_usd": 0.0002011,
     "unproductive": 0,
     "decisions": 2,
     "coverage": 0.975,
-    "tokens": 233,
+    "tokens": 245,
     "actions": [
      "BRANCH",
      "STOP"
@@ -765,19 +762,19 @@
     "ref_total": 1,
     "ref_score": 1.0,
     "fully_correct": true,
-    "answer": "According to passage [1], drip irrigation delivers water to the root zone with an application efficiency of about 90%, compared with roughly 35-50% for flood irrigation. This means that drip irrigation can save approximately 50-55% of water compared to flood irrigation."
+    "answer": "Drip irrigation can save approximately 50-55% of water compared to flood irrigation, due to its higher application efficiency of about 90% versus 35-50% for flood irrigation [1]. This significant water savings can lead to substantial reductions in water consumption and environmental impacts."
    },
    "detected_domain": "agriculture",
    "llm": {
-    "wall_ms": 22777.724899999157,
-    "decision_ms": 16167.78269999486,
+    "wall_ms": 22383.759700001974,
+    "decision_ms": 16161.698999996588,
     "llm_calls": 6,
     "gate_llm_calls": 5,
-    "est_cost_usd": 0.0005875,
+    "est_cost_usd": 0.000563,
     "unproductive": 3,
     "decisions": 5,
     "coverage": 0.975,
-    "tokens": 1423,
+    "tokens": 1422,
     "actions": [
      "RETRIEVE",
      "BRANCH",
@@ -791,7 +788,7 @@
     "ref_total": 1,
     "ref_score": 1.0,
     "fully_correct": true,
-    "answer": "According to passage [1], drip irrigation delivers water to the root zone with an application efficiency of about 90%, compared with roughly 35-50% for flood irrigation. This means that drip irrigation can save approximately 40-50% of water compared to flood irrigation."
+    "answer": "Drip irrigation can save approximately 50-55% of water compared to flood irrigation, due to its higher application efficiency of about 90% compared to the 35-50% efficiency of flood irrigation [1]."
    }
   },
   {
@@ -800,15 +797,15 @@
    "question": "If I invest Rs 1,00,000 at 8% compounded annually, how much will I have after 5 years?",
    "repeat": 0,
    "jev": {
-    "wall_ms": 21370.641399997112,
-    "decision_ms": 3.1202999962260947,
-    "llm_calls": 2,
+    "wall_ms": 10975.160699999833,
+    "decision_ms": 4.229800004395656,
+    "llm_calls": 1,
     "gate_llm_calls": 0,
-    "est_cost_usd": 0.0006238000000000001,
+    "est_cost_usd": 0.0002975,
     "unproductive": 0,
     "decisions": 4,
     "coverage": 0.9375,
-    "tokens": 708,
+    "tokens": 361,
     "actions": [
      "RETRIEVE",
      "RETRIEVE",
@@ -820,30 +817,30 @@
     "ref_total": 1,
     "ref_score": 1.0,
     "fully_correct": true,
-    "answer": "To calculate the amount after 5 years, we can use the formula for compound interest: A = P(1 + r/n)^(n t). Since the interest is compounded annually, n = 1. Given P = Rs 1,00,000, r = 8% or 0.08, and t = 5 years, we can plug these values into the formula.\n\nA = 100000 * (1 + 0.08/1)^(1*5)\nA = 100000 * (1 + 0.08)^5\nA = 100000 * (1.08)^5\nA = 100000 * 1.4693231\nA = 146,932.81\n\nTherefore, after 5 years, you will have Rs 146,932.81."
+    "answer": "After 5 years, you will have Rs 146,932.81 if you invest Rs 1,00,000 at 8% compounded annually. This result is obtained using the compound interest formula [1], which states that the amount after t years is A = P(1 + r/n)^(n t), where P is the principal, r the annual rate and n the compounding periods per year."
    },
    "detected_domain": "finance",
    "llm": {
-    "wall_ms": 24412.845099999686,
-    "decision_ms": 10750.145299993164,
+    "wall_ms": 20518.007799997577,
+    "decision_ms": 10728.345200004696,
     "llm_calls": 4,
     "gate_llm_calls": 3,
-    "est_cost_usd": 0.0007023000000000001,
+    "est_cost_usd": 0.0005403000000000001,
     "unproductive": 0,
     "decisions": 3,
     "coverage": 0.9375,
-    "tokens": 1087,
+    "tokens": 1031,
     "actions": [
      "RETRIEVE",
      "BRANCH",
      "STOP"
     ],
     "used_calculator": false,
-    "ref_matched": 1,
+    "ref_matched": 0,
     "ref_total": 1,
-    "ref_score": 1.0,
-    "fully_correct": true,
-    "answer": "To calculate the amount after 5 years, we can use the formula for compound interest: A = P(1 + r/n)^(n t). In this case, P = Rs 1,00,000, r = 8% or 0.08, n = 1 (compounded annually), and t = 5 years.\n\nA = 1,00,000(1 + 0.08/1)^(1*5)\nA = 1,00,000(1 + 0.08)^5\nA = 1,00,000(1.08)^5\nA = 1,00,000 * 1.4693 (using a calculator)\nA \u2248 Rs 1,46,930\n\n[1]"
+    "ref_score": 0.0,
+    "fully_correct": false,
+    "answer": "The amount after 5 years will be Rs 1,41,818. [1]\n\nThis can be calculated using the compound interest formula: A = P(1 + r/n)^(n t), where P is the principal (Rs 1,00,000), r is the annual rate (8% or 0.08), n is the compounding periods per year (1), and t is the time period (5 years). [1]"
    }
   },
   {
@@ -852,15 +849,15 @@
    "question": "Using the rule of 72, how long does money take to double at 9% interest?",
    "repeat": 0,
    "jev": {
-    "wall_ms": 11213.11300000525,
-    "decision_ms": 4.961999999068212,
+    "wall_ms": 11004.337099999248,
+    "decision_ms": 3.8131000110297464,
     "llm_calls": 2,
     "gate_llm_calls": 0,
-    "est_cost_usd": 0.000266,
+    "est_cost_usd": 0.0002797,
     "unproductive": 0,
     "decisions": 3,
     "coverage": 0.9333,
-    "tokens": 410,
+    "tokens": 507,
     "actions": [
      "RETRIEVE",
      "COMPUTE",
@@ -871,19 +868,19 @@
     "ref_total": 1,
     "ref_score": 1.0,
     "fully_correct": true,
-    "answer": "According to the rule of 72, money roughly doubles in 72 divided by the annual interest rate (in percent) years. Using the calculator result from passage [1], 72 / 9 = 8, it takes 8 years for money to double at 9% interest."
+    "answer": "The money will double in 8 years at 9% interest, according to the rule of 72 [1]. This rule provides a rough estimate of the time it takes for an investment to double in value based on the annual interest rate. [1]"
    },
    "detected_domain": "finance",
    "llm": {
-    "wall_ms": 17894.08259999618,
-    "decision_ms": 10059.163800004171,
+    "wall_ms": 17915.94179999811,
+    "decision_ms": 9952.180199994473,
     "llm_calls": 4,
     "gate_llm_calls": 3,
-    "est_cost_usd": 0.000445,
+    "est_cost_usd": 0.00044300000000000003,
     "unproductive": 1,
     "decisions": 3,
     "coverage": 0.9333,
-    "tokens": 860,
+    "tokens": 868,
     "actions": [
      "RETRIEVE",
      "BRANCH",
@@ -894,7 +891,7 @@
     "ref_total": 1,
     "ref_score": 1.0,
     "fully_correct": true,
-    "answer": "According to the rule of 72, money roughly doubles in 72 divided by the annual interest rate (in percent) years. To find the time it takes for money to double at 9% interest, we can calculate 72 / 9 = 8. Therefore, it takes 8 years for money to double at 9% interest. [1]"
+    "answer": "The money will double in approximately 8 years at 9% interest, calculated by dividing 72 by the annual interest rate of 9% [1]. This is because the rule of 72 is a rough estimate that money doubles in 72 divided by the annual interest rate, and in this case, 72 divided by 9 equals 8."
    }
   },
   {
@@ -903,15 +900,15 @@
    "question": "What is the difference between simple and compound interest?",
    "repeat": 0,
    "jev": {
-    "wall_ms": 8398.972399998456,
-    "decision_ms": 3.367200006323401,
+    "wall_ms": 8199.218000001565,
+    "decision_ms": 2.5825999982771464,
     "llm_calls": 1,
     "gate_llm_calls": 0,
-    "est_cost_usd": 0.0002481,
+    "est_cost_usd": 0.0002211,
     "unproductive": 0,
     "decisions": 2,
     "coverage": 0.9625,
-    "tokens": 255,
+    "tokens": 253,
     "actions": [
      "BRANCH",
      "STOP"
@@ -921,19 +918,19 @@
     "ref_total": 3,
     "ref_score": 1.0,
     "fully_correct": true,
-    "answer": "The difference between simple and compound interest is the amount of interest earned over time. According to passage [1], simple interest grows linearly, while compound interest earns interest on past interest, resulting in a higher amount after t years. This can be calculated using the formula A = P(1 + r/n)^(n t) for compound interest, as stated in passage [2]."
+    "answer": "The main difference between simple and compound interest is that simple interest grows linearly over time, whereas compound interest earns interest on both the principal amount and the accumulated interest from previous periods, resulting in exponential growth. [1] This means that compound interest can lead to significantly higher returns over time compared to simple interest. [2]"
    },
    "detected_domain": "finance",
    "llm": {
-    "wall_ms": 21709.40680000058,
-    "decision_ms": 14293.920999989496,
+    "wall_ms": 25329.45810000092,
+    "decision_ms": 14112.597999999707,
     "llm_calls": 5,
     "gate_llm_calls": 4,
-    "est_cost_usd": 0.0005612,
+    "est_cost_usd": 0.0006742,
     "unproductive": 3,
     "decisions": 4,
     "coverage": 0.9625,
-    "tokens": 1284,
+    "tokens": 1338,
     "actions": [
      "BRANCH",
      "RETRIEVE",
@@ -946,7 +943,7 @@
     "ref_total": 3,
     "ref_score": 1.0,
     "fully_correct": true,
-    "answer": "The difference between simple and compound interest is that simple interest grows linearly over time, while compound interest earns interest on past interest, resulting in exponential growth. This means that compound interest can lead to a higher total amount at the end of the investment period compared to simple interest. [1] [2]"
+    "answer": "The main difference between simple and compound interest is that simple interest grows linearly over time, whereas compound interest earns interest on both the principal amount and the accumulated interest from previous periods, resulting in exponential growth. This is described in passage [1] as \"Simple interest is P x r x t, so it grows linearly, while compound interest earns interest on past interest.\" In contrast, compound interest is calculated using the formula A = P(1 + r/n)^(n t), as stated in passage [2]."
    }
   },
   {
@@ -955,15 +952,15 @@
    "question": "Why does a longer loan tenure cost more overall even though the EMI is lower?",
    "repeat": 0,
    "jev": {
-    "wall_ms": 8703.505200006475,
-    "decision_ms": 2.5809000071603805,
+    "wall_ms": 10555.872199998703,
+    "decision_ms": 2.4283999955514446,
     "llm_calls": 1,
     "gate_llm_calls": 0,
-    "est_cost_usd": 0.0002527,
+    "est_cost_usd": 0.0003107,
     "unproductive": 0,
     "decisions": 2,
     "coverage": 0.9333,
-    "tokens": 263,
+    "tokens": 295,
     "actions": [
      "BRANCH",
      "STOP"
@@ -973,19 +970,19 @@
     "ref_total": 1,
     "ref_score": 1.0,
     "fully_correct": true,
-    "answer": "According to passage [1], a longer loan tenure lowers the EMI, but raises the total interest paid over the life of the loan. This is because the longer tenure means that the borrower is paying interest for a longer period, resulting in more interest being accrued over time. As a result, the total interest paid increases, even though the monthly instalment (EMI) is lower."
+    "answer": "A longer loan tenure costs more overall because it results in a higher total interest paid over the life of the loan, despite a lower monthly EMI. This is because the longer repayment period allows the interest to accrue over a larger number of months, increasing the total interest paid. [1] According to the formula for EMI, a longer loan tenure means a larger number of monthly instalments, which reduces the monthly interest rate, but the overall effect is still an increase in total interest paid."
    },
    "detected_domain": "finance",
    "llm": {
-    "wall_ms": 26272.52440000302,
-    "decision_ms": 19725.218100000347,
+    "wall_ms": 28709.92169999954,
+    "decision_ms": 19639.24119999865,
     "llm_calls": 7,
     "gate_llm_calls": 6,
-    "est_cost_usd": 0.0007003,
+    "est_cost_usd": 0.0007807999999999999,
     "unproductive": 3,
     "decisions": 6,
     "coverage": 0.95,
-    "tokens": 1755,
+    "tokens": 1796,
     "actions": [
      "RETRIEVE",
      "BRANCH",
@@ -999,7 +996,7 @@
     "ref_total": 1,
     "ref_score": 1.0,
     "fully_correct": true,
-    "answer": "According to passage [1], a longer loan tenure lowers the EMI but raises the total interest paid over the life of the loan. This is because the longer duration of the loan means that the borrower is paying interest for a longer period, resulting in higher total interest paid."
+    "answer": "A longer loan tenure costs more overall because it results in a higher total interest paid over the life of the loan, despite a lower monthly EMI. This is because the longer loan period allows the lender to earn more interest on the principal amount, as the interest is compounded over a longer period. [1] As the loan tenure increases, the total interest paid grows, offsetting the reduction in monthly EMI. [1]"
    }
   },
   {
@@ -1008,15 +1005,15 @@
    "question": "A household uses 250 kWh of electricity a month. How much CO2 does it emit in 12 months on India's grid?",
    "repeat": 0,
    "jev": {
-    "wall_ms": 13647.10550000018,
-    "decision_ms": 4.070100003445987,
+    "wall_ms": 12669.92079999909,
+    "decision_ms": 3.9752000011503696,
     "llm_calls": 2,
     "gate_llm_calls": 0,
-    "est_cost_usd": 0.00036020000000000003,
+    "est_cost_usd": 0.0003389,
     "unproductive": 0,
     "decisions": 3,
     "coverage": 0.9375,
-    "tokens": 482,
+    "tokens": 565,
     "actions": [
      "RETRIEVE",
      "COMPUTE",
@@ -1027,19 +1024,19 @@
     "ref_total": 1,
     "ref_score": 1.0,
     "fully_correct": true,
-    "answer": "According to passage [1], India's grid electricity emits about 0.7 kg of CO2 per kWh. To calculate the total CO2 emitted by a household using 250 kWh of electricity a month, we can multiply the monthly usage by the CO2 emission per kWh and then by 12 months. Using the calculator results: 250 * 0.7 * 12 = 2,100 kg of CO2."
+    "answer": "The household emits 2,100 kg of CO2 in 12 months on India's grid. [1] This calculation is based on the grid factor of 0.71, which is the amount of electricity generated per unit of electricity sold, and the amount of CO2 emitted per kWh of electricity used. [1]"
    },
    "detected_domain": "climate",
    "llm": {
-    "wall_ms": 28848.171000005095,
-    "decision_ms": 18086.567299993476,
+    "wall_ms": 27721.20839999843,
+    "decision_ms": 18069.590799997968,
     "llm_calls": 6,
     "gate_llm_calls": 5,
-    "est_cost_usd": 0.0007857999999999999,
+    "est_cost_usd": 0.0007313,
     "unproductive": 3,
     "decisions": 5,
     "coverage": 0.95,
-    "tokens": 1798,
+    "tokens": 1785,
     "actions": [
      "RETRIEVE",
      "BRANCH",
@@ -1049,11 +1046,11 @@
      "STOP"
     ],
     "used_calculator": false,
-    "ref_matched": 1,
+    "ref_matched": 0,
     "ref_total": 1,
-    "ref_score": 1.0,
-    "fully_correct": true,
-    "answer": "To calculate the CO2 emissions, we need to multiply the monthly electricity consumption by the CO2 emissions per kWh and the number of months. \n\nFirst, we need to find the CO2 emissions per month: 0.7 kg CO2/kWh * 250 kWh = 175 kg CO2/month.\n\nThen, we multiply this by 12 months: 175 kg CO2/month * 12 months = 2100 kg CO2.\n\n[1]"
+    "ref_score": 0.0,
+    "fully_correct": false,
+    "answer": "The household emits approximately 175 kg of CO2 in 12 months on India's grid, assuming an electricity usage of 250 kWh per month and a grid electricity emission factor of 0.7 kg of CO2 per kWh [1]. This calculation is based on the assumption that the household's electricity usage remains constant over the 12-month period."
    }
   },
   {
@@ -1062,15 +1059,15 @@
    "question": "What are the temperature goals of the Paris Agreement?",
    "repeat": 0,
    "jev": {
-    "wall_ms": 5983.239200002572,
-    "decision_ms": 3.5123000052408315,
+    "wall_ms": 8869.871200004127,
+    "decision_ms": 4.209799997624941,
     "llm_calls": 1,
     "gate_llm_calls": 0,
-    "est_cost_usd": 0.0001561,
+    "est_cost_usd": 0.00024410000000000002,
     "unproductive": 0,
     "decisions": 3,
     "coverage": 0.9625,
-    "tokens": 227,
+    "tokens": 271,
     "actions": [
      "RETRIEVE",
      "RETRIEVE",
@@ -1081,19 +1078,19 @@
     "ref_total": 2,
     "ref_score": 1.0,
     "fully_correct": true,
-    "answer": "According to passage [1], the Paris Agreement aims to hold warming well below 2 degrees C above pre-industrial levels and to pursue efforts to limit it to 1.5 degrees C."
+    "answer": "The temperature goals of the Paris Agreement are to hold warming well below 2 degrees C above pre-industrial levels and to pursue efforts to limit it to 1.5 degrees C. [1] This goal is aimed at mitigating the impacts of climate change and limiting global warming to a level that can be managed without causing catastrophic and irreversible damage. [1]"
    },
    "detected_domain": "climate",
    "llm": {
-    "wall_ms": 25583.351799999946,
-    "decision_ms": 19744.223699999566,
+    "wall_ms": 30580.95470000262,
+    "decision_ms": 19661.281699998653,
     "llm_calls": 7,
     "gate_llm_calls": 6,
-    "est_cost_usd": 0.0006724999999999999,
+    "est_cost_usd": 0.0008355000000000001,
     "unproductive": 3,
     "decisions": 6,
     "coverage": 1.0,
-    "tokens": 1787,
+    "tokens": 1861,
     "actions": [
      "RETRIEVE",
      "BRANCH",
@@ -1108,7 +1105,7 @@
     "ref_total": 2,
     "ref_score": 1.0,
     "fully_correct": true,
-    "answer": "According to the Paris Agreement [1], the temperature goals are to hold warming well below 2 degrees C above pre-industrial levels and to pursue efforts to limit it to 1.5 degrees C."
+    "answer": "The temperature goals of the Paris Agreement are to hold warming well below 2 degrees C above pre-industrial levels and to pursue efforts to limit it to 1.5 degrees C. [1] This goal is aimed at mitigating the impacts of climate change and limiting global warming to a level that is considered safe and sustainable. [1] The agreement also sets a more ambitious target of limiting warming to 1.5 degrees C, which is considered crucial for avoiding the most catastrophic effects of climate change. [1]"
    }
   },
   {
@@ -1117,11 +1114,11 @@
    "question": "Why is methane a bigger concern than CO2 per tonne?",
    "repeat": 0,
    "jev": {
-    "wall_ms": 8857.423800000106,
-    "decision_ms": 3.0740000001969747,
+    "wall_ms": 9388.855299999705,
+    "decision_ms": 3.516900003887713,
     "llm_calls": 1,
     "gate_llm_calls": 0,
-    "est_cost_usd": 0.000274,
+    "est_cost_usd": 0.000252,
     "unproductive": 0,
     "decisions": 2,
     "coverage": 0.94,
@@ -1135,19 +1132,19 @@
     "ref_total": 1,
     "ref_score": 1.0,
     "fully_correct": true,
-    "answer": "Methane is a bigger concern than CO2 per tonne because it has a higher global warming potential, with a 100-year global warming potential of about 27 to 30, compared to CO2's 1 [1]. This means that methane traps far more heat in the atmosphere, making it a more potent greenhouse gas. As a result, even a small amount of methane can have a significant impact on global warming."
+    "answer": "Methane is a bigger concern than CO2 per tonne because it traps far more heat, with a 100-year global warming potential of about 27 to 30, compared to CO2's global warming potential of around 1 [1]. This means that for the same amount of methane and CO2, methane has a significantly greater impact on the environment. [1]"
    },
    "detected_domain": "climate",
    "llm": {
-    "wall_ms": 22111.660599999595,
-    "decision_ms": 13878.161899992847,
+    "wall_ms": 23956.733999999415,
+    "decision_ms": 13962.812900004792,
     "llm_calls": 5,
     "gate_llm_calls": 4,
-    "est_cost_usd": 0.0005725,
+    "est_cost_usd": 0.0006180000000000001,
     "unproductive": 3,
     "decisions": 4,
     "coverage": 0.94,
-    "tokens": 1197,
+    "tokens": 1224,
     "actions": [
      "RETRIEVE",
      "BRANCH",
@@ -1160,7 +1157,7 @@
     "ref_total": 1,
     "ref_score": 1.0,
     "fully_correct": true,
-    "answer": "Methane is a bigger concern than CO2 per tonne because it has a higher global warming potential, with a 100-year global warming potential of about 27 to 30, compared to CO2's 1 (as a reference point, not a direct comparison). This means that methane traps far more heat than CO2 per tonne, making it a more potent greenhouse gas. [1]"
+    "answer": "Methane is a bigger concern than CO2 per tonne because it traps far more heat, with a 100-year global warming potential of about 27 to 30, compared to CO2's global warming potential of around 1 [1]. This means that for the same amount of methane and CO2, methane has a significantly greater impact on the environment. The high global warming potential of methane highlights its potential to accelerate climate change, making it a more pressing concern than CO2."
    }
   },
   {
@@ -1169,15 +1166,15 @@
    "question": "What climate targets did India announce at COP26?",
    "repeat": 0,
    "jev": {
-    "wall_ms": 5661.946100000932,
-    "decision_ms": 3.300800010038074,
+    "wall_ms": 9363.08850000205,
+    "decision_ms": 2.3230000006151386,
     "llm_calls": 1,
     "gate_llm_calls": 0,
-    "est_cost_usd": 0.0001491,
+    "est_cost_usd": 0.00026210000000000003,
     "unproductive": 0,
     "decisions": 2,
     "coverage": 0.97,
-    "tokens": 189,
+    "tokens": 243,
     "actions": [
      "RETRIEVE",
      "STOP"
@@ -1187,19 +1184,19 @@
     "ref_total": 2,
     "ref_score": 1.0,
     "fully_correct": true,
-    "answer": "According to passage [1], India announced a net-zero target for 2070 and a goal of 500 GW of non-fossil electricity capacity by 2030 at COP26 in 2021."
+    "answer": "At COP26 in 2021, India announced a net-zero target for 2070 and a goal of 500 GW of non-fossil electricity capacity by 2030 [1]. This announcement marked a significant step towards India's transition to a low-carbon economy and its commitment to reducing greenhouse gas emissions. The target is in line with India's Nationally Determined Contribution (NDC) under the Paris Agreement."
    },
    "detected_domain": "climate",
    "llm": {
-    "wall_ms": 21148.553099999845,
-    "decision_ms": 14374.75650000124,
+    "wall_ms": 23936.029399999825,
+    "decision_ms": 14493.499600008363,
     "llm_calls": 5,
     "gate_llm_calls": 4,
-    "est_cost_usd": 0.0005059999999999999,
+    "est_cost_usd": 0.0005715,
     "unproductive": 3,
     "decisions": 4,
     "coverage": 0.97,
-    "tokens": 1298,
+    "tokens": 1333,
     "actions": [
      "RETRIEVE",
      "BRANCH",
@@ -1212,7 +1209,7 @@
     "ref_total": 2,
     "ref_score": 1.0,
     "fully_correct": true,
-    "answer": "India announced a net-zero target for 2070 and a goal of 500 GW of non-fossil electricity capacity by 2030 at COP26 in 2021. [1]"
+    "answer": "At COP26, India announced a net-zero target for 2070 and a goal of 500 GW of non-fossil electricity capacity by 2030 [1]. This announcement was made in 2021, as part of India's efforts to reduce its carbon footprint and transition to a low-carbon economy."
    }
   }
  ]

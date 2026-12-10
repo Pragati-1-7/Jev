@@ -33,7 +33,9 @@ LLM itself.
 * Controlled experiment: the controller is the **only** thing that changes. 480 episodes per condition,
   6 pre-registered hypotheses, **all supported** (p < 10⁻⁷), on companies never seen in training.
 * **Real LLM, real questions (Ask JEV):** same local model, 20 questions, 5 domains: JEV was **faster on
-  20 of 20**, used **75% fewer LLM calls**, and was fully correct **85% vs 75%**.
+  20 of 20**, used **76% fewer LLM calls**, and was fully correct **90% vs 70%**.
+* **Three deciders, same laptop:** JEV 0.43 ms and 96% correct on the next-step decision, against
+  Jev OS (a local Jev-compatible decision model) at 0.75 s and an LLM at 5.3 s.
 * A real 3B open model used as the controller collapses to **0.14 quality**: small LLMs cannot control
   agents; JEV can.
 

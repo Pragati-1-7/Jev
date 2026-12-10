@@ -35,7 +35,14 @@ from fastapi.responses import JSONResponse, Response
 log = logging.getLogger("jev_lab")
 
 #: Endpoints that call the LLM or run long jobs; these are rate limited.
-EXPENSIVE = ("/api/ask", "/api/decide", "/api/race", "/api/experiment/run")
+EXPENSIVE = (
+    "/api/ask",
+    "/api/decide",
+    "/api/race",
+    "/api/experiment/run",
+    "/api/speedtest",
+    "/api/quick",
+)
 
 
 def _env_int(name: str, default: int) -> int:

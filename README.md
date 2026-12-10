@@ -28,11 +28,23 @@ Decision ECE = 0.032. Reproduce with one command, below.</sub>
 
 | | LLM decides | **JEV decides** |
 |---|---:|---:|
-| Time per question | 23.2 s | **10.1 s** (faster on 20/20) |
+| Time per question | 23.9 s | **10.2 s** (faster on 20/20) |
 | LLM calls per question | 5.3 | **1.3** |
-| Time spent deciding | 14.7 s | **3.6 ms** |
+| Time spent deciding | 14.6 s | **7.4 ms** |
 | Calculator used on calculation questions | 0 / 6 | **6 / 6** |
-| Fully correct answers | 75% | **85%** |
+| Fully correct answers | 70% | **90%** |
+
+**Three deciders, one laptop CPU (Speed Test page, `uv run jev-lab-speed --jevos --llm llama3.2:3b`).**
+Our JEV is compared with **Jev OS**, a local decision model that speaks Jev's `/v1/systemone` API
+(see [docs/JEVOS.md](docs/JEVOS.md)), and with an LLM:
+
+| Decision | **JEV (ours)** | Jev OS | llama3.2:3b |
+|---|---:|---:|---:|
+| Agent's next step (held-out states) | **0.43 ms · 96% correct** | 0.75 s · 10% | 5.3 s · 0% |
+| Ask JEV routing: domain + needs calculator (20 q.) | — | **0.4 s · 95%** | 3.2 s · 60% |
+
+A general decision model beats a general LLM on quick text decisions; for the control decision the
+agent needs, the model trained for it is ~1,700× faster than Jev OS and ~12,000× faster than the LLM.
 
 ---
 
@@ -143,7 +155,7 @@ src/jev_cot/lab/          ← JEV Lab (new)
   server.py                 FastAPI backend (results, race, what-if, ask, decide, probes, metrics)
 web/                      ← React 19 + Vite + Tailwind 4 + Recharts + Framer Motion dashboard
 src/jev_cot/{controller,retrieval,models,decision,...}  ← original research scaffold (FAISS retrieval, Gemini client, decision assistant)
-tests/                    ← 209 tests (engine, Ask JEV, production layer, original scaffold)
+tests/                    ← 216 tests (engine, Ask JEV, production layer, original scaffold)
 Dockerfile, docker-compose.yml, .github/  ← container, CI (lint, types, tests, dashboard, image smoke test)
 ```
 

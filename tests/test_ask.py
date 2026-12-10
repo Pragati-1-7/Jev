@@ -111,3 +111,56 @@ def test_reference_scoring_ignores_thousands_separators():
     for answer in ("about 2100 kg of CO2", "about 2,100 kg of CO2", "roughly 2.1 tonnes"):
         assert qa.score_reference(answer, ["2100|2130|2.1 t|2.13 t"])["matched"] == 1
     assert qa.score_reference("Rs 1,46,933", ["146|1.46"])["matched"] == 1
+
+
+def test_finance_formulas_match_known_values():
+    assert qa.safe_eval("emi(500000, 10, 2)") == pytest.approx(23072.46, abs=0.01)
+    assert qa.safe_eval("emi(5000000, 8.5, 20)") == pytest.approx(43391.16, abs=0.01)
+    assert qa.safe_eval("emi(120000, 0, 1)") == pytest.approx(10000)
+    assert qa.safe_eval("compound(100000, 8, 5)") == pytest.approx(146932.81, abs=0.01)
+    assert qa.safe_eval("compound(100000, 12, 1, 12)") == pytest.approx(112682.50, abs=0.01)
+    assert qa.safe_eval("simple_interest(20000, 6, 1.5)") == pytest.approx(1800)
+    assert qa.safe_eval("bmi(70, 175)") == pytest.approx(22.857, abs=0.001)
+
+
+def test_calculator_rejects_anything_but_whitelisted_formulas():
+    for bad in (
+        "__import__('os')",
+        "open('x')",
+        "emi(1, 2, 3, 4, 5)",
+        "emi(p=1, r=2, y=3)",
+        "2 ** 1000",
+    ):
+        with pytest.raises((ValueError, SyntaxError, TypeError)):
+            qa.safe_eval(bad)
+
+
+def test_amounts_and_finance_questions_are_normalised():
+    assert (
+        qa.normalise_amounts("Rs 1,00,000 or 5 lakh or 2.5 crore")
+        == "Rs 100000 or 500000 or 25000000"
+    )
+    cases = {
+        "What is the EMI on a 5 lakh loan at 10% for 2 years?": "emi(500000, 10, 2)",
+        "EMI for a loan of Rs 3,00,000 at 9 percent for 36 months": "emi(300000, 9, 3)",
+        "Invest Rs 1,00,000 at 8% compounded annually for 5 years": "compound(100000, 8, 5)",
+        "Rs 50,000 at 6% compounded quarterly for 2 years": "compound(50000, 6, 2, 4)",
+        "Simple interest on Rs 20,000 at 6% for 18 months?": "simple_interest(20000, 6, 1.5)",
+        "How much urea is needed to supply 120 kg of nitrogen per hectare?": None,
+    }
+    for q, want in cases.items():
+        assert qa.finance_formula(q) == want
+    assert qa.extract_expression("emi(500000, 10, 2)") == "emi(500000, 10, 2)"
+    assert qa.extract_expression("1,00,000 * 1.08**5") == "100000 * 1.08**5"
+    assert qa.extract_expression("import os") is None
+
+
+def test_emi_question_is_computed_with_the_correct_formula(jev, stub_llm):
+    r = qa.ask(
+        "What is the EMI on a 5 lakh loan at 10% for 2 years?",
+        gate="jev",
+        jev=jev,
+        model="s",
+        host="h",
+    )
+    assert any(n.startswith("emi(500000, 10, 2) = 23,072.46") for n in r["calculator"])

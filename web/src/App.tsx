@@ -12,6 +12,7 @@ import {
   SlidersHorizontal,
   Swords,
   Target,
+  Timer,
 } from 'lucide-react'
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import { Spinner } from './components/ui'
@@ -26,11 +27,13 @@ import Methodology from './pages/Methodology'
 import Overview from './pages/Overview'
 import Race from './pages/Race'
 import ResultsPage from './pages/Results'
+import SpeedTest from './pages/SpeedTest'
 
 type Health = {
   results_ready: boolean
   generated_at: string | null
   ollama: { up: boolean; models: string[]; host: string }
+  jevos?: { up: boolean; host: string }
   experiment_running: boolean
 }
 
@@ -49,7 +52,8 @@ const NAV = [
   { id: 'calibration', label: 'Calibration', icon: Target, group: 'Evidence' },
   { id: 'explain', label: 'Explainability', icon: Brain, group: 'Evidence' },
   { id: 'ablations', label: 'Ablations', icon: FlaskConical, group: 'Evidence' },
-  { id: 'ask', label: 'Ask JEV', icon: MessagesSquare, group: 'Playground', badge: 'NEW' },
+  { id: 'speed', label: 'Speed Test', icon: Timer, group: 'Playground', badge: 'NEW' },
+  { id: 'ask', label: 'Ask JEV', icon: MessagesSquare, group: 'Playground' },
   { id: 'decide', label: 'Decision Lab', icon: Scale, group: 'Playground' },
   { id: 'method', label: 'Methodology', icon: BookOpen, group: 'Playground' },
 ] as const
@@ -164,6 +168,7 @@ export default function App() {
               ok={!!health?.ollama.up}
               text={health?.ollama.up ? `${health.ollama.models.length} models` : 'offline'}
             />
+            <StatusRow label="Jev OS" ok={!!health?.jevos?.up} text={health?.jevos?.up ? 'ready' : 'offline'} />
             <div className="flex items-center gap-2 pt-1 text-white/30">
               <Gauge size={12} /> v1.0 · seed 42 · reproducible
             </div>
@@ -200,6 +205,7 @@ export default function App() {
                   {page === 'calibration' && <Calibration />}
                   {page === 'explain' && <Explain />}
                   {page === 'ablations' && <Ablations />}
+                  {page === 'speed' && <SpeedTest />}
                   {page === 'ask' && <AskJev />}
                   {page === 'decide' && <DecisionLab />}
                   {page === 'method' && <Methodology />}

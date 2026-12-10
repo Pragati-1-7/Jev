@@ -68,3 +68,4 @@ data/processed/faiss_index/
 # JEV Lab artifacts (regenerate with: uv run python -m jev_cot.lab.pipeline)
 web/node_modules/
 web/dist/
+vendor/

@@ -28,6 +28,7 @@ dependencies = [
 jev-lab = "jev_cot.lab.server:main"
 jev-lab-real = "jev_cot.lab.realllm:main"
 jev-lab-ask-eval = "jev_cot.lab.askeval:main"
+jev-lab-speed = "jev_cot.lab.speed:main"
 
 [project.optional-dependencies]
 dev = [
