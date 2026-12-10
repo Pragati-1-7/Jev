@@ -2,20 +2,28 @@
 export type Results = any
 
 export async function api<T = any>(path: string, body?: unknown): Promise<T> {
-  const res = await fetch(path, {
-    method: body === undefined ? 'GET' : 'POST',
-    headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  })
+  let res: Response
+  try {
+    res = await fetch(path, {
+      method: body === undefined ? 'GET' : 'POST',
+      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    })
+  } catch {
+    // The browser could not reach the server at all (stopped, restarting, or wrong port).
+    throw new Error(
+      'Cannot reach the JEV Lab server. Make sure it is still running (uv run jev-lab, or .\\start.ps1), then try again.',
+    )
+  }
   if (!res.ok) {
     let detail = res.statusText
     try {
       const j = await res.json()
-      detail = j.detail ?? JSON.stringify(j)
+      detail = typeof j.detail === 'string' ? j.detail : JSON.stringify(j.detail ?? j)
     } catch {
       /* not JSON */
     }
-    throw new Error(`${res.status}: ${detail}`)
+    throw new Error(res.status === 429 ? `Too many requests: ${detail}` : `${res.status}: ${detail}`)
   }
   return res.json()
 }

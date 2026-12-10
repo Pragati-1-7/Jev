@@ -71,11 +71,22 @@ export default function AskJev() {
       setRes({ jev: j, llm: l })
       setPhase('done')
     } catch (e) {
-      setErr(String(e))
+      setErr(e instanceof Error ? e.message : String(e))
       setPhase('idle')
     }
   }
   const busy = phase === 'jev' || phase === 'llm'
+  const ollamaUp = !!health?.ollama.up
+  const canAsk = !busy && ollamaUp && q.trim().length >= 3
+  const blocked = busy
+    ? null
+    : !health
+      ? 'Cannot reach the JEV Lab server. Start it with uv run jev-lab (or .\\start.ps1).'
+      : !ollamaUp
+        ? 'Ollama is not running. Start Ollama and pull a model (ollama pull llama3.2:3b).'
+        : q.trim().length < 3
+          ? 'Type a question (at least 3 characters) or pick one below.'
+          : null
 
   return (
     <div>
@@ -121,6 +132,14 @@ export default function AskJev() {
         <textarea
           value={q}
           onChange={(e) => setQ(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && canAsk) {
+              e.preventDefault()
+              go()
+            }
+          }}
+          placeholder="Type your own question here, e.g. How much protein does a 60 kg adult need per day?"
+          aria-label="Your question"
           rows={2}
           maxLength={500}
           className="w-full resize-none rounded-xl border border-white/10 bg-ink-800 p-3 text-[14px] leading-relaxed text-white/90 outline-none focus:border-jev/50"
@@ -148,11 +167,18 @@ export default function AskJev() {
           </select>
           <button
             onClick={go}
-            disabled={busy || !health?.ollama.up || q.trim().length < 3}
+            disabled={!canAsk}
+            title={blocked ?? 'Ctrl+Enter also works'}
             className="inline-flex items-center gap-2 rounded-xl bg-jev px-4 py-2 text-[13px] font-semibold text-ink-950 disabled:opacity-50"
           >
             {busy ? <Spinner className="border-ink-950/30 border-t-ink-950" /> : <Send size={14} />} Ask both
           </button>
+          {!busy && q && (
+            <button onClick={() => setQ('')} className="text-[12px] text-white/45 underline-offset-2 hover:text-white hover:underline">
+              Clear and type your own
+            </button>
+          )}
+          {blocked && <span className="text-[12px] text-amber-300/80">{blocked}</span>}
           {busy && <span className="text-[12px] text-white/45">{phase === 'jev' ? 'Running with JEV deciding…' : 'Now letting the LLM decide every step… (slower, by design)'}</span>}
         </div>
         {err && <div className="mt-3 rounded-lg border border-rose-400/30 bg-rose-400/5 p-3 text-[12.5px] text-rose-200">{err}</div>}
