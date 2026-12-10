@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Pragati-1-7/Jev/actions/workflows/ci.yml/badge.svg)](https://github.com/Pragati-1-7/Jev/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)
-![Tests](https://img.shields.io/badge/tests-209%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-216%20passing-brightgreen)
 ![Docker](https://img.shields.io/badge/docker-ready-2496ED)
 
 > **Stop paying an LLM to decide what to do next.**
@@ -184,7 +184,7 @@ Full reference: [docs/API.md](docs/API.md).
 | Observability | `X-Request-ID` on every response and log line, JSON access logs, `Server-Timing`, Prometheus `/metrics` |
 | Health | Liveness and readiness probes; Docker `HEALTHCHECK` |
 | Security | Non-root container, security headers, configurable CORS, `SECURITY.md`, secret scanning in pre-commit |
-| Quality gates | CI on Python 3.11–3.13: Ruff, mypy, 209 tests, dashboard build, image build + container smoke test |
+| Quality gates | CI on Python 3.11–3.13: Ruff, mypy, 216 tests, dashboard build, image build + container smoke test |
 | Supply chain | Locked dependencies (`uv.lock`, `package-lock.json`), Dependabot for pip, npm, Actions and Docker |
 | Stateless scaling | Model and results are read-only artifacts; run N replicas behind a load balancer |
 
