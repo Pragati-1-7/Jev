@@ -4,7 +4,7 @@
 #   docker run -p 8000:8000 -e OLLAMA_HOST=http://host.docker.internal:11434 jev-lab
 
 # ── 1. Build the React dashboard ────────────────────────────────────────────
-FROM node:22-alpine AS web
+FROM node:25-alpine AS web
 WORKDIR /web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci --no-audit --no-fund
