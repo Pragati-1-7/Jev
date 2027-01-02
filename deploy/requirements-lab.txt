@@ -10,6 +10,6 @@ xgboost==3.2.0
 requests==2.34.2
 pydantic==2.13.5
 python-dotenv==1.2.3
-pyyaml==6.0.3
+pyyaml==6.0.4
 loguru==0.7.3
 jsonlines==4.0.0
